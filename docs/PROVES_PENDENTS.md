@@ -84,30 +84,37 @@ La configuració, com les receptes, es guarda per separat a cada dispositiu fins
 Resultat (2026-12-21, segons l'usuari): «Ja he provat els 9 punts, funciona correctament.» No ha
 detallat amb quins dispositius ho ha provat.
 
-## Fase 3 – Fotos (pendent de validació)
+## Fase 3 – Fotos (validada per l'usuari el 2026-12-21)
 
 Fes-les al mòbil quan la fase 3 estigui publicada. Comença per la 1, abans de tancar l'app.
 
-- [ ] **1. La versió nova arriba sola** (pendent des de la fase 2): sense tancar l'app del tot, torna
+- [x] **1. La versió nova arriba sola** (pendent des de la fase 2): sense tancar l'app del tot, torna
       a la llista de receptes amb internet. En uns segons, el text del final ha de passar a dir «les
       receptes i les fotos es guarden…». Si no canvia en un minut, apunta-ho com a error, tanca
       l'app, torna-la a obrir i continua.
-- [ ] **2. Les receptes hi són:** obre dues o tres receptes que ja tenies. Han de sortir senceres.
-- [ ] **3. Foto amb la càmera:** obre una recepta, toca «Edita» i, a «Foto del plat», «Fes una foto».
+- [x] **2. Les receptes hi són:** obre dues o tres receptes que ja tenies. Han de sortir senceres.
+- [x] **3. Foto amb la càmera:** obre una recepta, toca «Edita» i, a «Foto del plat», «Fes una foto».
       S'ha d'obrir la càmera. Fes-la en vertical i accepta-la: ha de sortir dreta. Toca «Desa la
       recepta»: s'ha de veure gran a la fitxa i petita a la llista.
-- [ ] **4. Foto de la galeria:** en una altra recepta, toca «Tria una foto» i tria'n una de la
+- [x] **4. Foto de la galeria:** en una altra recepta, toca «Tria una foto» i tria'n una de la
       galeria. Desa.
-- [ ] **5. Fotos dels passos:** afegeix una foto al pas 1, toca ▼ i desa. La foto ha d'haver baixat
+- [x] **5. Fotos dels passos:** afegeix una foto al pas 1, toca ▼ i desa. La foto ha d'haver baixat
       amb el seu text.
-- [ ] **6. Canviar i treure:** edita la recepta, toca «Tria una altra foto» i desa: s'ha de veure la
+- [x] **6. Canviar i treure:** edita la recepta, toca «Tria una altra foto» i desa: s'ha de veure la
       nova. Torna a editar, toca «Treu la foto» i desa: no n'hi ha d'haver cap.
-- [ ] **7. Sortir sense desar:** edita una recepta amb foto, toca «Treu la foto» i després
+- [x] **7. Sortir sense desar:** edita una recepta amb foto, toca «Treu la foto» i després
       «Cancel·la». Tria «Sí, descarta'ls»: la foto hi ha de continuar sent.
-- [ ] **8. Es conserva:** tanca l'app del tot, posa el mode avió i torna-la a obrir. Les fotos s'hi
+- [x] **8. Es conserva:** tanca l'app del tot, posa el mode avió i torna-la a obrir. Les fotos s'hi
       han de veure.
-- [ ] **9. Recepta nova amb càmera:** crea una recepta, escriu el títol i dos passos i, sense desar,
+- [x] **9. Recepta nova amb càmera:** crea una recepta, escriu el títol i dos passos i, sense desar,
       fes la foto amb la càmera. En tornar, el text hi ha de ser. En mòbils amb poca memòria,
       Android pot tancar l'app mentre la càmera és oberta; si et passa, apunta-ho.
 - [ ] **10. Ordinador:** només hi ha d'haver «Tria una foto». Tria un fitxer i desa.
 - [ ] **11. Tauleta:** mira una recepta amb fotos en vertical i en horitzontal.
+
+Resultat (2026-12-21, segons l'usuari): «He fet les 11 proves amb el mobil i funciona be. Donc per
+suposat que també funcionen a l'ordinador.»
+
+- **Ordinador (prova 10): no provada a mà.** L'usuari suposa que funciona. Claude ho ha comprovat
+  només en un navegador automatitzat (Chromium), no en un ordinador real.
+- **Tauleta (prova 11): sense confirmar.** L'usuari només ha esmentat el mòbil.
