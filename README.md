@@ -1,0 +1,31 @@
+# Receptari Vallès Gispert
+
+App web familiar (PWA) per crear i consultar receptes de cuina. Estat actual: **fase 0** (base del
+projecte). Vegeu `docs/ESTAT_FASES.md`.
+
+## Què cal tenir instal·lat
+
+- [Node.js](https://nodejs.org) versió 22.13 o superior (recomanat: la darrera versió LTS).
+
+## Arrencar l'app en local
+
+1. Obre un terminal a la carpeta del projecte.
+2. Instal·la les dependències (només el primer cop): `npm install`
+3. Arrenca l'app: `npm run dev`
+4. Obre al navegador l'adreça que surt al terminal (normalment http://localhost:5173).
+5. Per aturar-la, prem `Ctrl + C` al terminal.
+
+## Provar la versió instal·lable (PWA)
+
+1. `npm run build`
+2. `npm run preview`
+3. Obre http://localhost:4173 amb Chrome o Edge i fes clic a la icona d'«Instal·la» de la barra
+   d'adreces.
+
+## Altres ordres
+
+- `npm test`: proves automàtiques.
+- `npm run lint`: revisió del codi i del format.
+- `npm run format`: corregeix el format automàticament.
+
+Més informació per a qui desenvolupi: `CLAUDE.md` i la carpeta `docs/`.
