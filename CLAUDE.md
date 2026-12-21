@@ -19,6 +19,10 @@ en català senzill i, quan hagi de fer alguna cosa, dona-li passos concrets.
 - Idioma de la interfície: català.
 - En recalcular quantitats segons el nombre de persones, les unitats es converteixen
   automàticament (per exemple, 1.500 g passa a 1,5 kg).
+- Les categories i les unitats són dades desades, no valors fixats al codi. L'usuari les podrà
+  configurar a la fase 2.
+- Les pantalles només accedeixen a les dades a través de la interfície `src/dades/repositori.ts`
+  (ara IndexedDB; Supabase a la fase 5).
 - Reconeixement de veu: Web Speech API del navegador (fase 7). L'iPhone no és prioritari.
 
 El detall i la data de cada decisió és a `docs/DECISIONS.md`.
@@ -29,7 +33,7 @@ El detall i la data de cada decisió és a `docs/DECISIONS.md`.
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0    | Base del projecte                                                                                                                                             |
 | 1    | Crear, editar i veure receptes (títol, categoria, persones, dificultat de 1 a 5, ingredients amb quantitat i unitat opcionals, passos que es poden reordenar) |
-| 2    | Categories configurables                                                                                                                                      |
+| 2    | Categories i unitats configurables                                                                                                                            |
 | 3    | Fotos (la del plat i, opcionalment, una de baixa resolució per pas)                                                                                           |
 | 4    | Cerca per text i per categoria, i recàlcul per persones                                                                                                       |
 | 5    | Comptes, rols i sincronització amb Supabase                                                                                                                   |

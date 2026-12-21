@@ -36,3 +36,28 @@ Preses per Claude durant la fase 0. L'usuari les pot revisar.
 | Data       | Decisió                                                                                                                                        |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-21 | L'app es publica a Vercel, a https://receptari-valles-gispert.vercel.app, amb publicació automàtica cada vegada que es puja un canvi a `main`. |
+
+## Decisions de l'usuari per a la fase 1 (2026-12-21)
+
+| Data       | Decisió                                                                                               |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| 2026-12-21 | A la fase 2 es podran configurar tant les **categories** com les **unitats**.                         |
+| 2026-12-21 | Fins a la fase 5, les receptes es guarden només al dispositiu.                                        |
+| 2026-12-21 | Categories inicials: Carn, Peix, Sopa, Amanida, Pasta/Arròs, Verdura, Postres i Altres.               |
+| 2026-12-21 | Unitats inicials: g, kg, ml, L, unitat, cullerada, culleradeta i pessic, i l'opció «sense quantitat». |
+| 2026-12-21 | Els passos es reordenen amb botons ▲▼. Persones d'1 a 20 i dificultat d'1 a 5.                        |
+
+## Decisions tècniques de la fase 1 (2026-12-21)
+
+Preses per Claude durant la fase 1. L'usuari les pot revisar.
+
+| Data       | Decisió                                                                                                                              | Motiu                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| 2026-12-21 | Les pantalles només coneixen la interfície `Repositori`; la implementació actual és IndexedDB, sense llibreries.                     | A la fase 5 es podrà canviar per Supabase sense refer les pantalles. |
+| 2026-12-21 | Categories i unitats es desen a la base de dades el primer cop que s'obre l'app. Les receptes en guarden l'identificador, no el nom. | A la fase 2 es podrà canviar un nom sense tocar les receptes.        |
+| 2026-12-21 | Són obligatoris el títol, la categoria, les persones i la dificultat. Els ingredients i els passos poden quedar buits.               | Permet desar una recepta a mitges i acabar-la després.               |
+| 2026-12-21 | Un ingredient ha de portar quantitat o tenir marcat «Sense quantitat». La unitat és opcional (3 ous).                                | Evita oblidar una quantitat sense adonar-se'n.                       |
+| 2026-12-21 | «1,5» i «1.5» són u i mig; «1.500» són mil cinc-cents. Es guarden com a màxim 3 decimals. No s'admeten fraccions («1/2»).            | És la manera habitual d'escriure els nombres en català.              |
+| 2026-12-21 | Es demana confirmació en sortir del formulari amb canvis sense desar.                                                                | Al mòbil és fàcil tocar «enrere» sense voler.                        |
+| 2026-12-21 | Navegació pròpia amb adreces `#/...`, sense llibreria.                                                                               | Només hi ha quatre pantalles.                                        |
+| 2026-12-21 | Llibreria nova només per a les proves: `fake-indexeddb` (simula la base de dades del navegador).                                     | No forma part de l'app publicada.                                    |
