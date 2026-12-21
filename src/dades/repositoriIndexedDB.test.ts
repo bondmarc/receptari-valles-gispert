@@ -208,20 +208,109 @@ describe("Configuració d'unitats", () => {
   })
 })
 
-describe('Pas de la fase 1 a la fase 2', () => {
-  it('conserva receptes, categories i unitats, i només afegeix les conversions', async () => {
-    const recepta = { ...TRUITA, id: 'r1', creadaEl: '2026-12-01', modificadaEl: '2026-12-02' }
-    // Base de dades tal com la creava la fase 1.
-    await new Promise<void>((resol, rebutja) => {
-      const peticio = indexedDB.open(nomBase, 1)
+const jpeg = (text: string) => new Blob([text], { type: 'image/jpeg' })
+const textFoto = async (id: string) => (await repositori.obteFoto(id))?.text()
+
+/** Truita amb foto del plat (més miniatura) i foto al pas 2. */
+const AMB_FOTOS: DadesRecepta = {
+  ...TRUITA,
+  passos: [TRUITA.passos[0], { ...TRUITA.passos[1], fotoId: 'f-pas' }],
+  foto: { id: 'f-plat', miniaturaId: 'f-mini' },
+}
+const FOTOS = new Map([
+  ['f-plat', jpeg('plat')],
+  ['f-mini', jpeg('mini')],
+  ['f-pas', jpeg('pas')],
+])
+
+/** Totes les fotos que ocupen espai al dispositiu, es facin servir o no. */
+async function fotosDesades(): Promise<IDBValidKey[]> {
+  return new Promise((resol, rebutja) => {
+    const obertura = indexedDB.open(nomBase)
+    obertura.onerror = () => rebutja(obertura.error)
+    obertura.onsuccess = () => {
+      const base = obertura.result
+      const claus = base.transaction('fotos').objectStore('fotos').getAllKeys()
+      claus.onsuccess = () => {
+        base.close()
+        resol(claus.result)
+      }
+    }
+  })
+}
+
+describe('Fotos', () => {
+  it('desa les fotos amb la recepta i les conserva en tornar a obrir la base de dades', async () => {
+    const { id } = await repositori.creaRecepta(AMB_FOTOS, FOTOS)
+    repositori = creaRepositoriIndexedDB(nomBase)
+    expect(await repositori.obteRecepta(id)).toMatchObject(AMB_FOTOS)
+    expect(await textFoto('f-plat')).toBe('plat')
+    expect(await textFoto('f-mini')).toBe('mini')
+    expect(await textFoto('f-pas')).toBe('pas')
+    expect((await repositori.obteFoto('f-plat'))?.type).toBe('image/jpeg')
+    expect(await repositori.obteFoto('cap')).toBeUndefined()
+  })
+
+  it('no desa les fotos noves que la recepta ja no fa servir', async () => {
+    await repositori.creaRecepta(AMB_FOTOS, new Map([...FOTOS, ['descartada', jpeg('x')]]))
+    expect(await fotosDesades()).toEqual(['f-mini', 'f-pas', 'f-plat'])
+  })
+
+  it("en canviar o treure una foto, esborra l'anterior i conserva la resta", async () => {
+    const { id } = await repositori.creaRecepta(AMB_FOTOS, FOTOS)
+    const passos = [TRUITA.passos[0], { ...TRUITA.passos[1], fotoId: 'f-nova' }]
+    await repositori.actualitzaRecepta(
+      id,
+      { ...AMB_FOTOS, passos },
+      new Map([['f-nova', jpeg('nova')]]),
+    )
+    expect(await fotosDesades()).toEqual(['f-mini', 'f-nova', 'f-plat'])
+
+    await repositori.actualitzaRecepta(id, { ...TRUITA, passos })
+    expect(await repositori.obteRecepta(id)).not.toHaveProperty('foto')
+    expect(await fotosDesades()).toEqual(['f-nova'])
+  })
+
+  it('esborrar una recepta esborra les seves fotos i no les de les altres', async () => {
+    const { id } = await repositori.creaRecepta(AMB_FOTOS, FOTOS)
+    await repositori.creaRecepta(
+      { ...TRUITA, foto: { id: 'a', miniaturaId: 'b' } },
+      new Map([
+        ['a', jpeg('a')],
+        ['b', jpeg('b')],
+      ]),
+    )
+    await repositori.esborraRecepta(id)
+    expect(await fotosDesades()).toEqual(['a', 'b'])
+  })
+
+  it('no desa res si falta alguna foto', async () => {
+    await expect(repositori.creaRecepta(AMB_FOTOS)).rejects.toThrow(ErrorDades)
+    const recepta = await repositori.creaRecepta(TRUITA)
+    await expect(
+      repositori.actualitzaRecepta(recepta.id, AMB_FOTOS, new Map([['f-pas', jpeg('pas')]])),
+    ).rejects.toThrow('Alguna foto')
+    expect(await repositori.llistaReceptes()).toEqual([recepta])
+    expect(await fotosDesades()).toEqual([])
+  })
+})
+
+describe('Pas de versions anteriors a la fase 3', () => {
+  const recepta = { ...TRUITA, id: 'r1', creadaEl: '2026-12-01', modificadaEl: '2026-12-02' }
+  const pa = { id: 'pa', nom: 'Pa', ordre: 9 }
+
+  /** Crea la base de dades tal com la deixava la fase 1 (sense conversions) o la fase 2. */
+  function creaBaseAntiga(versio: 1 | 2): Promise<void> {
+    return new Promise((resol, rebutja) => {
+      const peticio = indexedDB.open(nomBase, versio)
       peticio.onupgradeneeded = () => {
         const base = peticio.result
         base.createObjectStore('receptes', { keyPath: 'id' }).add(recepta)
         const categories = base.createObjectStore('categories', { keyPath: 'id' })
-        CATEGORIES_INICIALS.forEach((c) => categories.add(c))
+        ;[...CATEGORIES_INICIALS, pa].forEach((c) => categories.add(c))
         const unitats = base.createObjectStore('unitats', { keyPath: 'id' })
-        UNITATS_INICIALS.forEach(({ id, nom, plural, ordre }) =>
-          unitats.add({ id, nom, ...(plural && { plural }), ordre }),
+        UNITATS_INICIALS.forEach(({ conversio, ...unitat }) =>
+          unitats.add(versio === 2 && conversio ? { ...unitat, conversio } : unitat),
         )
       }
       peticio.onsuccess = () => {
@@ -230,9 +319,19 @@ describe('Pas de la fase 1 a la fase 2', () => {
       }
       peticio.onerror = () => rebutja(peticio.error)
     })
+  }
 
-    expect(await repositori.llistaReceptes()).toEqual([recepta])
-    expect(await repositori.llistaCategories()).toEqual(CATEGORIES_INICIALS)
-    expect(await repositori.llistaUnitats()).toEqual(UNITATS_INICIALS)
-  })
+  it.each([1, 2] as const)(
+    'des de la fase %d, conserva receptes i configuració i ja admet fotos',
+    async (versio) => {
+      await creaBaseAntiga(versio)
+      expect(await repositori.llistaReceptes()).toEqual([recepta])
+      expect(await repositori.llistaCategories()).toEqual([...CATEGORIES_INICIALS, pa])
+      expect(await repositori.llistaUnitats()).toEqual(UNITATS_INICIALS)
+
+      await repositori.actualitzaRecepta('r1', AMB_FOTOS, FOTOS)
+      expect(await textFoto('f-plat')).toBe('plat')
+      expect((await repositori.obteRecepta('r1'))?.creadaEl).toBe('2026-12-01')
+    },
+  )
 })

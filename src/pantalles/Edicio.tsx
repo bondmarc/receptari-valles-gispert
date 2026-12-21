@@ -29,11 +29,12 @@ export function Edicio({ repositori, id }: { repositori: Repositori; id?: string
       <h2>{id === undefined ? 'Nova recepta' : 'Edita la recepta'}</h2>
       <FormulariRecepta
         {...carrega.dades}
-        onDesa={async (dades) => {
+        obteFoto={repositori.obteFoto}
+        onDesa={async (dades, fotosNoves) => {
           const desada =
             id === undefined
-              ? await repositori.creaRecepta(dades)
-              : await repositori.actualitzaRecepta(id, dades)
+              ? await repositori.creaRecepta(dades, fotosNoves)
+              : await repositori.actualitzaRecepta(id, dades, fotosNoves)
           navega(adreces.fitxa(desada.id), { substitueix: true, descartaCanvis: true })
         }}
         onCancela={() =>

@@ -41,6 +41,15 @@ export interface Ingredient {
 export interface Pas {
   id: string
   text: string
+  /** Foto opcional, en baixa resolució. */
+  fotoId?: string
+}
+
+/** La foto del plat es desa en dues mides. Cada identificador porta a una imatge. */
+export interface FotoPlat {
+  id: string
+  /** Còpia petita per a la llista de receptes. */
+  miniaturaId: string
 }
 
 /** El que omple l'usuari al formulari. */
@@ -51,6 +60,8 @@ export interface DadesRecepta {
   dificultat: number
   ingredients: Ingredient[]
   passos: Pas[]
+  /** Les receptes sense foto, com les d'abans de la fase 3, no porten aquest camp. */
+  foto?: FotoPlat
 }
 
 /** La recepta desada: les dades més el que hi afegeix el magatzem. */

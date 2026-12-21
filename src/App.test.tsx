@@ -3,18 +3,32 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import type { Repositori } from './dades/repositori'
 import { creaRepositoriIndexedDB } from './dades/repositoriIndexedDB'
+import { redueix } from './domini/imatges'
 import { adreces, navega } from './navegacio'
+
+// El navegador simulat no sap obrir imatges: la reducció es comprova a mà en un navegador real.
+vi.mock('./domini/imatges', async (original) => ({
+  ...(await original<typeof import('./domini/imatges')>()),
+  redueix: vi.fn(),
+}))
 
 let repositori: Repositori
 
 beforeEach(() => {
   act(() => navega(adreces.llista, { descartaCanvis: true }))
   repositori = creaRepositoriIndexedDB(crypto.randomUUID())
+  vi.mocked(redueix).mockImplementation(async (fitxer, mides) =>
+    mides.map(({ costat }) => new Blob([`${(fitxer as File).name}-${costat}`])),
+  )
 })
 
 const escriu = (etiqueta: string, text: string) =>
   fireEvent.change(screen.getByLabelText(etiqueta), { target: { value: text } })
 const clica = (nom: string) => fireEvent.click(screen.getByRole('button', { name: nom }))
+
+const triaFitxer = (etiqueta: string, nom: string) =>
+  fireEvent.change(screen.getByLabelText(etiqueta), { target: { files: [new File(['x'], nom)] } })
+const textFoto = async (id = '') => (await repositori.obteFoto(id))?.text()
 
 async function obreNova() {
   render(<App repositori={repositori} />)
@@ -139,5 +153,73 @@ describe('App', () => {
     expect(window.location.hash).toBe(adreces.nova)
     clica("Sí, descarta'ls")
     expect(await screen.findByText(/Encara no hi ha cap recepta/)).toBeInTheDocument()
+  })
+
+  it("desa la foto del plat i la d'un pas, que segueix el pas quan es reordena", async () => {
+    const { id } = await desaExemple()
+    const { container } = render(<App repositori={repositori} />)
+    act(() => navega(adreces.edita(id)))
+    await screen.findByLabelText('Títol')
+    triaFitxer('Càmera, foto del plat', 'plat')
+    expect(screen.getByRole('button', { name: 'Desa la recepta' })).toBeDisabled()
+    expect(await screen.findByAltText('Foto del plat')).toBeInTheDocument()
+    triaFitxer('Fitxer, foto del pas 1', 'bullir')
+    expect(await screen.findByAltText('Foto del pas 1')).toBeInTheDocument()
+    clica('Baixa el pas 1')
+    expect(await screen.findByAltText('Foto del pas 2')).toBeInTheDocument()
+    clica('Desa la recepta')
+
+    expect(await screen.findByAltText('Foto del plat: Escudella')).toBeInTheDocument()
+    expect(await screen.findByAltText('Foto del pas 2')).toBeInTheDocument()
+    const desada = await repositori.obteRecepta(id)
+    expect(desada?.passos.map((p) => p.text)).toEqual(['Servir', 'Bullir'])
+    expect(desada?.passos[0]).not.toHaveProperty('fotoId')
+    expect(await textFoto(desada?.passos[1].fotoId)).toBe('bullir-600')
+    expect(await textFoto(desada?.foto?.id)).toBe('plat-1200')
+    expect(await textFoto(desada?.foto?.miniaturaId)).toBe('plat-400')
+
+    act(() => navega(adreces.llista))
+    await waitFor(() => expect(container.querySelector('img.miniatura')).toBeInTheDocument())
+  })
+
+  it('treu la foto del plat, i no es perd si es descarten els canvis', async () => {
+    const { id } = await repositori.creaRecepta(
+      {
+        titol: 'Pa',
+        categoriaId: 'altres',
+        persones: 2,
+        dificultat: 1,
+        ingredients: [],
+        passos: [],
+        foto: { id: 'f', miniaturaId: 'm' },
+      },
+      new Map([
+        ['f', new Blob(['f'])],
+        ['m', new Blob(['m'])],
+      ]),
+    )
+    render(<App repositori={repositori} />)
+    act(() => navega(adreces.edita(id)))
+    fireEvent.click(await screen.findByRole('button', { name: 'Treu la foto del plat' }))
+    clica('Cancel·la')
+    clica("Sí, descarta'ls")
+    expect(await screen.findByAltText('Foto del plat: Pa')).toBeInTheDocument()
+
+    clica('Edita')
+    fireEvent.click(await screen.findByRole('button', { name: 'Treu la foto del plat' }))
+    clica('Desa la recepta')
+    await screen.findByRole('button', { name: 'Edita' })
+    expect(await repositori.obteRecepta(id)).not.toHaveProperty('foto')
+    expect(await repositori.obteFoto('f')).toBeUndefined()
+  })
+
+  it('avisa si la imatge no es pot obrir i deixa continuar', async () => {
+    vi.spyOn(console, 'error').mockImplementationOnce(() => undefined)
+    vi.mocked(redueix).mockRejectedValueOnce(new Error('format desconegut'))
+    await obreNova()
+    triaFitxer('Fitxer, foto del plat', 'document')
+    expect(await screen.findByRole('alert')).toHaveTextContent('JPG o PNG')
+    expect(screen.getByRole('button', { name: 'Desa la recepta' })).toBeEnabled()
+    expect(screen.queryByAltText('Foto del plat')).not.toBeInTheDocument()
   })
 })

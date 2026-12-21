@@ -7,15 +7,23 @@ import {
   type Comprovacio,
 } from '../domini/configuracio'
 import { mou } from '../domini/formulari'
-import { ErrorDades, type Repositori } from './repositori'
+import { ErrorDades, type FotosNoves, type Repositori } from './repositori'
 import type { Categoria, DadesRecepta, Recepta, Unitat } from './tipus'
 import { CATEGORIES_INICIALS, UNITATS_INICIALS } from './valorsInicials'
 
 /*
  * Versió de l'estructura de la base de dades. 1: fase 1. 2: conversions de g, kg, ml i L.
+ * 3: fotos.
  * Un dispositiu que ja ha passat a una versió no pot tornar a obrir l'app amb una d'anterior.
  */
-const VERSIO = 2
+const VERSIO = 3
+
+/** Es guarden els bytes, i no el Blob, perquè alguns Safari han tingut errors desant Blobs. */
+interface FotoDesada {
+  id: string
+  tipus: string
+  bytes: ArrayBuffer
+}
 
 /** Converteix una petició d'IndexedDB (que funciona amb esdeveniments) en una promesa. */
 function resultat<T>(peticio: IDBRequest<T>): Promise<T> {
@@ -29,7 +37,14 @@ function resultat<T>(peticio: IDBRequest<T>): Promise<T> {
 function acabada(transaccio: IDBTransaction): Promise<void> {
   return new Promise((resol, rebutja) => {
     transaccio.oncomplete = () => resol()
-    transaccio.onabort = () => rebutja(transaccio.error)
+    transaccio.onabort = () =>
+      rebutja(
+        transaccio.error?.name === 'QuotaExceededError'
+          ? new ErrorDades(
+              "No s'ha desat: no queda prou espai al dispositiu. Allibera espai o treu alguna foto, i torna-ho a provar.",
+            )
+          : transaccio.error,
+      )
   })
 }
 
@@ -47,11 +62,12 @@ function afegeixConversions(unitats: IDBObjectStore) {
 function obreBase(nom: string): Promise<IDBDatabase> {
   const peticio = indexedDB.open(nom, VERSIO)
   peticio.onupgradeneeded = ({ oldVersion }) => {
-    if (oldVersion === 1) {
-      afegeixConversions(peticio.transaction!.objectStore('unitats'))
-      return
-    }
     const base = peticio.result
+    // Les receptes que ja hi havia no es toquen: simplement, no tenen fotos.
+    if (oldVersion < 3) base.createObjectStore('fotos', { keyPath: 'id' })
+    if (oldVersion === 1) afegeixConversions(peticio.transaction!.objectStore('unitats'))
+    if (oldVersion > 0) return
+
     base.createObjectStore('receptes', { keyPath: 'id' })
     const categories = base.createObjectStore('categories', { keyPath: 'id' })
     const unitats = base.createObjectStore('unitats', { keyPath: 'id' })
@@ -97,11 +113,38 @@ async function exigeixReferencies(transaccio: IDBTransaction, dades: DadesRecept
     )
 }
 
+/** Identificadors de totes les imatges d'una recepta. */
+const idsFotos = ({ foto, passos }: DadesRecepta): string[] =>
+  [foto?.id, foto?.miniaturaId, ...passos.map((pas) => pas.fotoId)].filter((id) => id !== undefined)
+
+/** S'ha de fer abans d'obrir la transacció, que es tanca sola si s'espera una altra cosa. */
+function preparaFotos(dades: DadesRecepta, noves: FotosNoves): Promise<FotoDesada[]> {
+  const fetesServir = new Set(idsFotos(dades))
+  return Promise.all(
+    [...noves]
+      .filter(([id]) => fetesServir.has(id))
+      .map(async ([id, blob]) => ({ id, tipus: blob.type, bytes: await blob.arrayBuffer() })),
+  )
+}
+
+/** Evita que una recepta es quedi amb una foto esborrada des d'una altra pestanya. */
+async function exigeixFotos(
+  transaccio: IDBTransaction,
+  dades: DadesRecepta,
+  noves: readonly FotoDesada[],
+) {
+  const desades = new Set(await resultat(transaccio.objectStore('fotos').getAllKeys()))
+  if (idsFotos(dades).some((id) => !desades.has(id) && !noves.some((foto) => foto.id === id)))
+    throw new ErrorDades(
+      "Alguna foto s'ha esborrat des d'una altra finestra. Treu-la o torna-la a afegir.",
+    )
+}
+
 /*
  * Les comprovacions i l'escriptura van sempre dins la mateixa transacció: així, dues pestanyes
  * obertes alhora no es poden trepitjar.
  */
-const TOTS = ['receptes', 'categories', 'unitats']
+const TOTS = ['receptes', 'categories', 'unitats', 'fotos']
 
 export function creaRepositoriIndexedDB(nomBase = 'receptari'): Repositori {
   let connexio: Promise<IDBDatabase> | undefined
@@ -142,7 +185,8 @@ export function creaRepositoriIndexedDB(nomBase = 'receptari'): Repositori {
       return resultat<Recepta | undefined>(transaccio.objectStore('receptes').get(id))
     },
 
-    async creaRecepta(dades) {
+    async creaRecepta(dades, fotosNoves = new Map()) {
+      const fotos = await preparaFotos(dades, fotosNoves)
       const ara = new Date().toISOString()
       const recepta: Recepta = {
         ...dades,
@@ -152,27 +196,53 @@ export function creaRepositoriIndexedDB(nomBase = 'receptari'): Repositori {
       }
       const transaccio = (await base()).transaction(TOTS, 'readwrite')
       await exigeixReferencies(transaccio, dades)
+      await exigeixFotos(transaccio, dades, fotos)
       transaccio.objectStore('receptes').add(recepta)
+      fotos.forEach((foto) => transaccio.objectStore('fotos').add(foto))
       await acabada(transaccio)
       return recepta
     },
 
-    async actualitzaRecepta(id, dades) {
+    async actualitzaRecepta(id, dades, fotosNoves = new Map()) {
+      const fotos = await preparaFotos(dades, fotosNoves)
       const transaccio = (await base()).transaction(TOTS, 'readwrite')
       const magatzem = transaccio.objectStore('receptes')
       const anterior = await resultat<Recepta | undefined>(magatzem.get(id))
       if (!anterior) throw new Error('La recepta ja no existeix.')
       await exigeixReferencies(transaccio, dades)
-      const recepta: Recepta = { ...anterior, ...dades, modificadaEl: new Date().toISOString() }
+      await exigeixFotos(transaccio, dades, fotos)
+      // Sense copiar tota l'anterior: si s'ha tret la foto del plat, hi tornaria a sortir.
+      const recepta: Recepta = {
+        ...dades,
+        id,
+        creadaEl: anterior.creadaEl,
+        modificadaEl: new Date().toISOString(),
+      }
       magatzem.put(recepta)
+      const magatzemFotos = transaccio.objectStore('fotos')
+      const encaraHiSon = new Set(idsFotos(dades))
+      idsFotos(anterior)
+        .filter((idFoto) => !encaraHiSon.has(idFoto))
+        .forEach((idFoto) => magatzemFotos.delete(idFoto))
+      fotos.forEach((foto) => magatzemFotos.add(foto))
       await acabada(transaccio)
       return recepta
     },
 
     async esborraRecepta(id) {
-      const transaccio = (await base()).transaction('receptes', 'readwrite')
-      transaccio.objectStore('receptes').delete(id)
+      const transaccio = (await base()).transaction(['receptes', 'fotos'], 'readwrite')
+      const magatzem = transaccio.objectStore('receptes')
+      const recepta = await resultat<Recepta | undefined>(magatzem.get(id))
+      magatzem.delete(id)
+      if (recepta)
+        idsFotos(recepta).forEach((idFoto) => transaccio.objectStore('fotos').delete(idFoto))
       await acabada(transaccio)
+    },
+
+    async obteFoto(id) {
+      const transaccio = (await base()).transaction('fotos')
+      const foto = await resultat<FotoDesada | undefined>(transaccio.objectStore('fotos').get(id))
+      return foto && new Blob([foto.bytes], { type: foto.tipus })
     },
 
     async llistaCategories() {

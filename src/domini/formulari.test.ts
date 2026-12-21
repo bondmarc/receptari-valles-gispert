@@ -57,6 +57,13 @@ describe('Validació del formulari', () => {
     ])
   })
 
+  it('conserva un pas que només té foto', () => {
+    const passos = [{ id: 'p', text: ' ', fotoId: 'f' }]
+    expect(validaFormulari(minim({ passos })).dades?.passos).toEqual([
+      { id: 'p', text: '', fotoId: 'f' },
+    ])
+  })
+
   it('una recepta desada passa pel formulari sense canviar', () => {
     const dades = {
       titol: 'Pa',
@@ -68,7 +75,11 @@ describe('Validació del formulari', () => {
         { id: 'b', nom: 'Ous', quantitat: 2, unitatId: null },
         { id: 'c', nom: 'Sal', quantitat: null, unitatId: null },
       ],
-      passos: [{ id: 'p', text: 'Pastar' }],
+      passos: [
+        { id: 'p', text: 'Pastar', fotoId: 'f1' },
+        { id: 'q', text: 'Coure' },
+      ],
+      foto: { id: 'f2', miniaturaId: 'f3' },
     }
     expect(validaFormulari(formulariDeRecepta(dades)).dades).toEqual(dades)
   })

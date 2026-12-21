@@ -1,6 +1,8 @@
-import { useState, type KeyboardEvent } from 'react'
-import { ErrorDades } from '../dades/repositori'
-import type { Categoria, DadesRecepta, Unitat } from '../dades/tipus'
+import { useCallback, useRef, useState, type KeyboardEvent } from 'react'
+import { CampFoto } from '../components/CampFoto'
+import type { ObteFoto } from '../components/Foto'
+import { ErrorDades, type FotosNoves } from '../dades/repositori'
+import type { Categoria, DadesRecepta, Pas, Unitat } from '../dades/tipus'
 import {
   DIFICULTATS,
   filaBuida,
@@ -13,6 +15,7 @@ import {
   type FilaIngredient,
   type Formulari,
 } from '../domini/formulari'
+import { MIDA_MINIATURA, MIDA_PAS, MIDA_PLAT, redueix, type Mida } from '../domini/imatges'
 import { useAvisCanvis } from '../navegacio'
 
 const PERSONES = Array.from(
@@ -24,15 +27,31 @@ interface Props {
   inicial: Formulari
   categories: Categoria[]
   unitats: Unitat[]
-  onDesa: (dades: DadesRecepta) => Promise<void>
+  obteFoto: ObteFoto
+  onDesa: (dades: DadesRecepta, fotosNoves: FotosNoves) => Promise<void>
   onCancela: () => void
 }
 
-export function FormulariRecepta({ inicial, categories, unitats, onDesa, onCancela }: Props) {
+export function FormulariRecepta({
+  inicial,
+  categories,
+  unitats,
+  obteFoto,
+  onDesa,
+  onCancela,
+}: Props) {
   const [formulari, setFormulari] = useState(inicial)
   const [errorsEnDesar, setErrorsEnDesar] = useState<Errors>({})
   const [desant, setDesant] = useState(false)
   const [errorDesant, setErrorDesant] = useState<string | null>(null)
+
+  // Les fotos noves només són a la memòria fins que es desa la recepta.
+  const fotosNoves = useRef(new Map<string, Blob>())
+  const [fotosEnPreparacio, setFotosEnPreparacio] = useState(0)
+  const obteFotoFormulari = useCallback<ObteFoto>(
+    async (id) => fotosNoves.current.get(id) ?? obteFoto(id),
+    [obteFoto],
+  )
 
   // Els errors surten en intentar desar i desapareixen a mesura que es corregeixen.
   const errorsActuals = validaFormulari(formulari).errors ?? {}
@@ -50,6 +69,37 @@ export function FormulariRecepta({ inicial, categories, unitats, onDesa, onCance
       ingredients: f.ingredients.map((fila) => (fila.id === id ? { ...fila, ...canvis } : fila)),
     }))
 
+  /** Redueix la foto a cada mida i retorna els identificadors de les còpies. */
+  async function preparaFoto(fitxer: File, mides: Mida[]): Promise<string[]> {
+    setFotosEnPreparacio((n) => n + 1)
+    try {
+      const imatges = await redueix(fitxer, mides)
+      return imatges.map((imatge) => {
+        const id = crypto.randomUUID()
+        fotosNoves.current.set(id, imatge)
+        return id
+      })
+    } finally {
+      setFotosEnPreparacio((n) => n - 1)
+    }
+  }
+
+  async function triaFotoPlat(fitxer: File) {
+    const [id, miniaturaId] = await preparaFoto(fitxer, [MIDA_PLAT, MIDA_MINIATURA])
+    canvia({ foto: { id, miniaturaId } })
+  }
+
+  const canviaPas = (id: string, canvis: Partial<Pas>) =>
+    setFormulari((f) => ({
+      ...f,
+      passos: f.passos.map((pas) => (pas.id === id ? { ...pas, ...canvis } : pas)),
+    }))
+
+  async function triaFotoPas(idPas: string, fitxer: File) {
+    const [fotoId] = await preparaFoto(fitxer, [MIDA_PAS])
+    canviaPas(idPas, { fotoId })
+  }
+
   async function desa() {
     const { dades, errors: nousErrors } = validaFormulari(formulari)
     setErrorDesant(null)
@@ -60,7 +110,7 @@ export function FormulariRecepta({ inicial, categories, unitats, onDesa, onCance
     }
     setDesant(true)
     try {
-      await onDesa(dades)
+      await onDesa(dades, fotosNoves.current)
     } catch (motiu) {
       console.error(motiu)
       setErrorDesant(
@@ -164,6 +214,17 @@ export function FormulariRecepta({ inicial, categories, unitats, onDesa, onCance
           {missatge('dificultat')}
         </fieldset>
       </div>
+
+      <section>
+        <h3>Foto del plat (opcional)</h3>
+        <CampFoto
+          de="del plat"
+          fotoId={formulari.foto?.id}
+          obteFoto={obteFotoFormulari}
+          onTria={triaFotoPlat}
+          onTreu={() => canvia({ foto: undefined })}
+        />
+      </section>
 
       <section>
         <h3>Ingredients</h3>
@@ -270,13 +331,7 @@ export function FormulariRecepta({ inicial, categories, unitats, onDesa, onCance
                   placeholder="Què s'ha de fer en aquest pas?"
                   aria-label={`Pas ${numero}`}
                   value={pas.text}
-                  onChange={(e) => {
-                    const text = e.target.value
-                    setFormulari((f) => ({
-                      ...f,
-                      passos: f.passos.map((p) => (p.id === pas.id ? { ...p, text } : p)),
-                    }))
-                  }}
+                  onChange={(e) => canviaPas(pas.id, { text: e.target.value })}
                 />
                 <div className="botons-pas">
                   <button
@@ -313,6 +368,13 @@ export function FormulariRecepta({ inicial, categories, unitats, onDesa, onCance
                     ✕
                   </button>
                 </div>
+                <CampFoto
+                  de={`del pas ${numero}`}
+                  fotoId={pas.fotoId}
+                  obteFoto={obteFotoFormulari}
+                  onTria={(fitxer) => triaFotoPas(pas.id, fitxer)}
+                  onTreu={() => canviaPas(pas.id, { fotoId: undefined })}
+                />
               </li>
             )
           })}
@@ -341,7 +403,11 @@ export function FormulariRecepta({ inicial, categories, unitats, onDesa, onCance
           <button type="button" className="boto" onClick={onCancela}>
             Cancel·la
           </button>
-          <button type="submit" className="boto principal" disabled={desant}>
+          <button
+            type="submit"
+            className="boto principal"
+            disabled={desant || fotosEnPreparacio > 0}
+          >
             {desant ? 'Desant…' : 'Desa la recepta'}
           </button>
         </div>
