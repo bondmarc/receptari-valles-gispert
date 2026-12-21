@@ -222,4 +222,71 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Desa la recepta' })).toBeEnabled()
     expect(screen.queryByAltText('Foto del plat')).not.toBeInTheDocument()
   })
+
+  it('cerca per ingredient i per categoria, i ho conserva en tornar de la fitxa', async () => {
+    await desaExemple()
+    await repositori.creaRecepta({
+      titol: 'Hummus',
+      categoriaId: 'altres',
+      persones: 4,
+      dificultat: 1,
+      ingredients: [{ id: 'i', nom: 'Cigrons', quantitat: 400, unitatId: 'g' }],
+      passos: [],
+    })
+    render(<App repositori={repositori} />)
+    const titols = () => screen.queryAllByRole('link', { name: /Dificultat/ }).length
+    await screen.findByRole('link', { name: /Hummus/ })
+
+    escriu('Cerca per títol o ingredient', 'CIGRÓ')
+    expect(titols()).toBe(2)
+    clica('Sopa')
+    expect(titols()).toBe(1)
+    expect(screen.getByText('1 de 2 receptes')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('link', { name: /Escudella/ }))
+    fireEvent.click(await screen.findByRole('link', { name: /Totes les receptes/ }))
+    expect(await screen.findByLabelText('Cerca per títol o ingredient')).toHaveValue('CIGRÓ')
+    expect(screen.getByRole('button', { name: 'Sopa' })).toHaveAttribute('aria-pressed', 'true')
+
+    clica('Altres')
+    expect(titols()).toBe(2)
+    escriu('Cerca per títol o ingredient', 'xocolata')
+    expect(screen.getByText('Cap recepta no compleix aquesta cerca.')).toBeInTheDocument()
+    clica('Treu els filtres')
+    expect(titols()).toBe(2)
+  })
+
+  it("no filtra per una categoria marcada que s'ha esborrat", async () => {
+    await desaExemple()
+    render(<App repositori={repositori} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Peix' }))
+    expect(screen.getByText(/Cap recepta no compleix/)).toBeInTheDocument()
+    act(() => navega(adreces.configuracio))
+    await repositori.esborraCategoria('peix')
+    act(() => navega(adreces.llista))
+    expect(await screen.findByRole('link', { name: /Escudella/ })).toBeInTheDocument()
+  })
+
+  it('recalcula per persones sense canviar la recepta desada', async () => {
+    const { id } = await desaExemple()
+    const original = await repositori.obteRecepta(id)
+    render(<App repositori={repositori} />)
+    act(() => navega(adreces.fitxa(id)))
+    await screen.findByText('200 g')
+    clica('Una persona menys')
+    expect(screen.getByText('5 persones')).toBeInTheDocument()
+    expect(screen.getByText('170 g')).toBeInTheDocument()
+    for (let i = 0; i < 4; i++) clica('Una persona menys')
+    expect(screen.getByText('1 persona')).toBeInTheDocument()
+    expect(screen.getByText('35 g')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Una persona menys' })).toBeDisabled()
+    for (let i = 0; i < 19; i++) clica('Una persona més')
+    expect(screen.getByText('670 g')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Una persona més' })).toBeDisabled()
+
+    expect(await repositori.obteRecepta(id)).toEqual(original)
+    clica('Torna a 6')
+    expect(screen.getByText('200 g')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Torna a 6' })).not.toBeInTheDocument()
+  })
 })

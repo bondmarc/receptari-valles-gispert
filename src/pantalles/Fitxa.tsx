@@ -3,7 +3,9 @@ import { Confirmacio } from '../components/Confirmacio'
 import { EstatCarrega } from '../components/EstatCarrega'
 import { Foto } from '../components/Foto'
 import type { Repositori } from '../dades/repositori'
+import { PERSONES_MAX, PERSONES_MIN } from '../domini/formulari'
 import { textQuantitat } from '../domini/quantitats'
+import { recalcula } from '../domini/recalcul'
 import { adreces, navega } from '../navegacio'
 import { useCarrega } from '../useCarrega'
 import { NoTrobada } from './NoTrobada'
@@ -11,6 +13,8 @@ import { NoTrobada } from './NoTrobada'
 export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }) {
   const [confirmant, setConfirmant] = useState(false)
   const [error, setError] = useState(false)
+  /** Persones triades al selector; `null` són les de la recepta. No es desa. */
+  const [triades, setTriades] = useState<number | null>(null)
   const carrega = useCarrega(
     useCallback(
       () =>
@@ -25,6 +29,8 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
   if (carrega.estat !== 'llest') return <EstatCarrega estat={carrega.estat} />
   const [recepta, categories, unitats] = carrega.dades
   if (!recepta) return <NoTrobada />
+  const persones = triades ?? recepta.persones
+  const ingredients = recalcula(recepta.ingredients, recepta.persones, persones, unitats)
 
   async function esborra() {
     setConfirmant(false)
@@ -61,11 +67,49 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
       <div className="cos-fitxa">
         <section>
           <h3>Ingredients</h3>
+          {recepta.ingredients.length > 0 && (
+            <div className="recalcul">
+              <div role="group" aria-label="Persones" className="selector-persones">
+                <button
+                  type="button"
+                  className="boto-icona"
+                  aria-label="Una persona menys"
+                  disabled={persones <= PERSONES_MIN}
+                  onClick={() => setTriades(persones - 1)}
+                >
+                  −
+                </button>
+                <strong role="status">
+                  {persones} {persones === 1 ? 'persona' : 'persones'}
+                </strong>
+                <button
+                  type="button"
+                  className="boto-icona"
+                  aria-label="Una persona més"
+                  disabled={persones >= PERSONES_MAX}
+                  onClick={() => setTriades(persones + 1)}
+                >
+                  +
+                </button>
+              </div>
+              {persones !== recepta.persones && (
+                <>
+                  <button type="button" className="boto" onClick={() => setTriades(null)}>
+                    Torna a {recepta.persones}
+                  </button>
+                  <p className="detall">
+                    Quantitats recalculades i arrodonides. El text dels passos no canvia: revisa-hi
+                    les quantitats i els temps.
+                  </p>
+                </>
+              )}
+            </div>
+          )}
           {recepta.ingredients.length === 0 ? (
             <p>Encara no hi ha ingredients.</p>
           ) : (
             <ul className="ingredients">
-              {recepta.ingredients.map((ingredient) => (
+              {ingredients.map((ingredient) => (
                 <li key={ingredient.id}>
                   <span>{ingredient.nom}</span>
                   <span className="quantitat">{textQuantitat(ingredient, unitats)}</span>
