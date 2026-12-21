@@ -1,0 +1,110 @@
+import { useCallback, useState } from 'react'
+import { Confirmacio } from '../components/Confirmacio'
+import { EstatCarrega } from '../components/EstatCarrega'
+import type { Repositori } from '../dades/repositori'
+import { textQuantitat } from '../domini/quantitats'
+import { adreces, navega } from '../navegacio'
+import { useCarrega } from '../useCarrega'
+import { NoTrobada } from './NoTrobada'
+
+export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }) {
+  const [confirmant, setConfirmant] = useState(false)
+  const [error, setError] = useState(false)
+  const carrega = useCarrega(
+    useCallback(
+      () =>
+        Promise.all([
+          repositori.obteRecepta(id),
+          repositori.llistaCategories(),
+          repositori.llistaUnitats(),
+        ]),
+      [repositori, id],
+    ),
+  )
+  if (carrega.estat !== 'llest') return <EstatCarrega estat={carrega.estat} />
+  const [recepta, categories, unitats] = carrega.dades
+  if (!recepta) return <NoTrobada />
+
+  async function esborra() {
+    setConfirmant(false)
+    try {
+      await repositori.esborraRecepta(id)
+      navega(adreces.llista, { substitueix: true })
+    } catch (motiu) {
+      console.error(motiu)
+      setError(true)
+    }
+  }
+
+  return (
+    <article className="fitxa">
+      <a className="enrere" href={adreces.llista}>
+        ← Totes les receptes
+      </a>
+      <span className="categoria">
+        {categories.find((c) => c.id === recepta.categoriaId)?.nom ?? 'Sense categoria'}
+      </span>
+      <h2>{recepta.titol}</h2>
+      <p className="detall">
+        Per a {recepta.persones} {recepta.persones === 1 ? 'persona' : 'persones'} · Dificultat{' '}
+        {recepta.dificultat} de 5
+      </p>
+      <div className="cos-fitxa">
+        <section>
+          <h3>Ingredients</h3>
+          {recepta.ingredients.length === 0 ? (
+            <p>Encara no hi ha ingredients.</p>
+          ) : (
+            <ul className="ingredients">
+              {recepta.ingredients.map((ingredient) => (
+                <li key={ingredient.id}>
+                  <span>{ingredient.nom}</span>
+                  <span className="quantitat">{textQuantitat(ingredient, unitats)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section>
+          <h3>Passos</h3>
+          {recepta.passos.length === 0 ? (
+            <p>Encara no hi ha passos.</p>
+          ) : (
+            <ol className="passos">
+              {recepta.passos.map((pas) => (
+                <li key={pas.id}>{pas.text}</li>
+              ))}
+            </ol>
+          )}
+        </section>
+      </div>
+      {error && (
+        <p className="avis error" role="alert">
+          No s'ha pogut esborrar la recepta. Torna-ho a provar.
+        </p>
+      )}
+      <div className="accions">
+        <button type="button" className="boto perill-suau" onClick={() => setConfirmant(true)}>
+          Esborra
+        </button>
+        <button
+          type="button"
+          className="boto principal"
+          onClick={() => navega(adreces.edita(id), { substitueix: true })}
+        >
+          Edita
+        </button>
+      </div>
+      {confirmant && (
+        <Confirmacio
+          titol="Vols esborrar la recepta?"
+          text={`«${recepta.titol}» s'esborrarà d'aquest dispositiu i no es podrà recuperar.`}
+          accio="Sí, esborra-la"
+          cancela="No, conserva-la"
+          onAccepta={esborra}
+          onCancela={() => setConfirmant(false)}
+        />
+      )}
+    </article>
+  )
+}

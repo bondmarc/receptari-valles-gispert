@@ -1,7 +1,14 @@
 :root {
   --color-principal: #b5462b;
+  --color-principal-fosc: #93361f;
   --color-fons: #fff8ef;
+  --color-targeta: #ffffff;
   --color-text: #2b2118;
+  --color-text-suau: #6b5a4b;
+  --color-vora: #dccbb8;
+  --color-vora-camp: #94806c;
+  --color-error: #a3130f;
+  --radi: 0.625rem;
 
   font-family:
     system-ui,
@@ -24,4 +31,509 @@
 body {
   margin: 0;
   min-width: 320px;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+a {
+  color: var(--color-principal);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-principal);
+  outline-offset: 2px;
+}
+
+/* Estructura general */
+
+.barra {
+  padding: 0.875rem 1rem;
+  background: var(--color-principal);
+  color: #fff;
+}
+
+.barra h1 {
+  max-width: 64rem;
+  margin: 0 auto;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+main {
+  max-width: 66rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+main h2 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+main h3 {
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+}
+
+.detall,
+.nota {
+  color: var(--color-text-suau);
+}
+
+.nota {
+  margin-top: 2rem;
+  font-size: 0.875rem;
+}
+
+.avis {
+  padding: 2rem 0;
+}
+
+.error,
+.error-camp {
+  color: var(--color-error);
+}
+
+.error-camp {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+}
+
+.categoria {
+  color: var(--color-principal);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Botons */
+
+.boto,
+.boto-icona {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-vora-camp);
+  border-radius: var(--radi);
+  background: var(--color-targeta);
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.boto {
+  padding: 0.5rem 1.125rem;
+  font-weight: 600;
+}
+
+.boto-icona {
+  width: 2.75rem;
+  flex: none;
+}
+
+.boto:hover:enabled,
+.boto-icona:hover:enabled {
+  background: #f8ecdd;
+}
+
+.boto.principal,
+.boto.perill {
+  border-color: transparent;
+  color: #fff;
+}
+
+.boto.principal {
+  background: var(--color-principal);
+}
+
+.boto.principal:hover {
+  background: var(--color-principal-fosc);
+}
+
+.boto.perill,
+.boto.perill:hover:enabled {
+  background: var(--color-error);
+}
+
+.boto.perill-suau,
+.boto-icona.treu {
+  color: var(--color-error);
+}
+
+:is(.boto, .boto-icona):disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.accions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* Llista de receptes */
+
+.capcalera-pantalla {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.llista-receptes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0.75rem;
+}
+
+.llista-receptes a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi);
+  background: var(--color-targeta);
+  color: inherit;
+  text-decoration: none;
+}
+
+.llista-receptes a:hover {
+  border-color: var(--color-principal);
+}
+
+.llista-receptes strong {
+  font-size: 1.125rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.llista-receptes .detall {
+  margin-top: auto;
+  padding-top: 0.375rem;
+  font-size: 0.9375rem;
+}
+
+/* Fitxa */
+
+.enrere {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 2.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.cos-fitxa {
+  display: grid;
+  gap: 2rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.ingredients li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-vora);
+  overflow-wrap: anywhere;
+}
+
+.ingredients .quantitat {
+  flex: none;
+  font-weight: 600;
+}
+
+.passos {
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.75rem;
+  list-style: decimal;
+}
+
+.passos li {
+  padding-left: 0.25rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.passos li::marker {
+  color: var(--color-principal);
+  font-weight: 700;
+}
+
+/* Formulari */
+
+.formulari {
+  display: grid;
+  gap: 1.75rem;
+  max-width: 50rem;
+  margin-top: 1.25rem;
+}
+
+.formulari > section {
+  min-width: 0;
+}
+
+.camp > label,
+.camp > legend {
+  display: block;
+  margin-bottom: 0.375rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.fila-camps {
+  display: grid;
+  gap: 1.25rem;
+}
+
+input[type='text'],
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-vora-camp);
+  border-radius: var(--radi);
+  background: var(--color-targeta);
+  color: inherit;
+  /* Amb menys de 16 px, l'iPhone amplia la pantalla en tocar el camp */
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+  field-sizing: content;
+}
+
+::placeholder {
+  color: var(--color-text-suau);
+  opacity: 1;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 1px var(--color-error);
+}
+
+:is(input, select):disabled {
+  background: #f1e7da;
+  opacity: 0.6;
+}
+
+input[type='checkbox'] {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-principal);
+}
+
+.dificultat {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.dificultat label {
+  position: relative;
+  flex: 0 0 2.75rem;
+}
+
+.dificultat input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dificultat span {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  border: 1px solid var(--color-vora-camp);
+  border-radius: var(--radi);
+  background: var(--color-targeta);
+  font-weight: 600;
+}
+
+.dificultat input:checked + span {
+  border-color: var(--color-principal);
+  background: var(--color-principal);
+  color: #fff;
+}
+
+.dificultat input:focus-visible + span {
+  outline: 3px solid var(--color-principal);
+  outline-offset: 2px;
+}
+
+.dificultat:has([aria-invalid='true']) span {
+  border-color: var(--color-error);
+}
+
+.files {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.fila-ingredient {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2.75rem;
+  grid-template-areas:
+    'nom nom treu'
+    'quantitat unitat unitat'
+    'error error error'
+    'sense sense sense';
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-vora);
+}
+
+.fila-ingredient .nom {
+  grid-area: nom;
+}
+
+.fila-ingredient .quantitat {
+  grid-area: quantitat;
+}
+
+.fila-ingredient .unitat {
+  grid-area: unitat;
+}
+
+.fila-ingredient .treu {
+  grid-area: treu;
+}
+
+.fila-ingredient .error-fila {
+  grid-area: error;
+}
+
+.sense-quantitat {
+  grid-area: sense;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  min-height: 2.75rem;
+  white-space: nowrap;
+}
+
+.fila-pas {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  gap: 0.5rem;
+}
+
+.fila-pas .numero {
+  padding-top: 0.5rem;
+  color: var(--color-principal);
+  font-weight: 700;
+  text-align: center;
+}
+
+.botons-pas {
+  grid-column: 2;
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Lluny de les fletxes, per no treure un pas sense voler */
+.botons-pas .treu {
+  margin-left: auto;
+}
+
+.peu-formulari {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-vora);
+}
+
+/* Diàleg de confirmació */
+
+.confirmacio {
+  width: min(28rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--radi);
+  color: inherit;
+}
+
+.confirmacio::backdrop {
+  background: rgb(43 33 24 / 0.55);
+}
+
+.confirmacio h2 {
+  font-size: 1.25rem;
+}
+
+.confirmacio p {
+  margin: 0.5rem 0 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+/* Tauleta i ordinador */
+
+@media (min-width: 45rem) {
+  main {
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .barra {
+    padding-inline: 1.5rem;
+  }
+
+  .fila-camps {
+    grid-template-columns: 1fr 7rem auto;
+  }
+
+  .fila-ingredient {
+    grid-template-columns: minmax(0, 1fr) 7rem 9rem auto 2.75rem;
+    grid-template-areas:
+      'nom quantitat unitat sense treu'
+      'error error error error error';
+  }
+
+  .fila-pas {
+    grid-template-columns: 1.75rem 1fr auto;
+  }
+
+  .botons-pas {
+    grid-column: auto;
+  }
+
+  .cos-fitxa {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 3rem;
+  }
 }

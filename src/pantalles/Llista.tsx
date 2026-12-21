@@ -1,0 +1,51 @@
+import { useCallback } from 'react'
+import { EstatCarrega } from '../components/EstatCarrega'
+import type { Repositori } from '../dades/repositori'
+import { adreces } from '../navegacio'
+import { useCarrega } from '../useCarrega'
+
+export function Llista({ repositori }: { repositori: Repositori }) {
+  const carrega = useCarrega(
+    useCallback(
+      () => Promise.all([repositori.llistaReceptes(), repositori.llistaCategories()]),
+      [repositori],
+    ),
+  )
+  if (carrega.estat !== 'llest') return <EstatCarrega estat={carrega.estat} />
+  const [receptes, categories] = carrega.dades
+
+  return (
+    <>
+      <div className="capcalera-pantalla">
+        <h2>Receptes</h2>
+        <a className="boto principal" href={adreces.nova}>
+          Nova recepta
+        </a>
+      </div>
+      {receptes.length === 0 ? (
+        <p className="avis">Encara no hi ha cap recepta. Comença amb «Nova recepta».</p>
+      ) : (
+        <ul className="llista-receptes">
+          {receptes.map((recepta) => (
+            <li key={recepta.id}>
+              <a href={adreces.fitxa(recepta.id)}>
+                <span className="categoria">
+                  {categories.find((c) => c.id === recepta.categoriaId)?.nom ?? 'Sense categoria'}
+                </span>
+                <strong>{recepta.titol}</strong>
+                <span className="detall">
+                  {recepta.persones} {recepta.persones === 1 ? 'persona' : 'persones'} · Dificultat{' '}
+                  {recepta.dificultat} de 5
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="nota">
+        De moment, les receptes es guarden només en aquest dispositiu. Si esborres les dades del
+        navegador, es perden.
+      </p>
+    </>
+  )
+}
