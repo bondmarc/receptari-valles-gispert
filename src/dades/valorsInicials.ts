@@ -17,10 +17,10 @@ export const CATEGORIES_INICIALS: Categoria[] = [
 ]
 
 export const UNITATS_INICIALS: Unitat[] = [
-  { id: 'g', nom: 'g', ordre: 1 },
-  { id: 'kg', nom: 'kg', ordre: 2 },
-  { id: 'ml', nom: 'ml', ordre: 3 },
-  { id: 'l', nom: 'L', ordre: 4 },
+  { id: 'g', nom: 'g', ordre: 1, conversio: { familia: 'massa', factor: 1 } },
+  { id: 'kg', nom: 'kg', ordre: 2, conversio: { familia: 'massa', factor: 1000 } },
+  { id: 'ml', nom: 'ml', ordre: 3, conversio: { familia: 'volum', factor: 1 } },
+  { id: 'l', nom: 'L', ordre: 4, conversio: { familia: 'volum', factor: 1000 } },
   { id: 'unitat', nom: 'unitat', plural: 'unitats', ordre: 5 },
   { id: 'cullerada', nom: 'cullerada', plural: 'cullerades', ordre: 6 },
   { id: 'culleradeta', nom: 'culleradeta', plural: 'culleradetes', ordre: 7 },

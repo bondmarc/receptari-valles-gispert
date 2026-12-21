@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react'
 
 export type Carrega<T> = { estat: 'carregant' } | { estat: 'error' } | { estat: 'llest'; dades: T }
 
-/** Executa una lectura de dades en obrir la pantalla. `llegeix` ha de ser estable (useCallback). */
-export function useCarrega<T>(llegeix: () => Promise<T>): Carrega<T> {
+/**
+ * Executa una lectura de dades en obrir la pantalla. `llegeix` ha de ser estable (useCallback).
+ * `recarrega` la repeteix; mentrestant, es continuen veient les dades anteriors.
+ */
+export function useCarrega<T>(llegeix: () => Promise<T>): Carrega<T> & { recarrega: () => void } {
+  const [intent, setIntent] = useState(0)
   const [carrega, setCarrega] = useState<Carrega<T>>({ estat: 'carregant' })
   useEffect(() => {
     let vigent = true
@@ -17,6 +21,6 @@ export function useCarrega<T>(llegeix: () => Promise<T>): Carrega<T> {
     return () => {
       vigent = false
     }
-  }, [llegeix])
-  return carrega
+  }, [llegeix, intent])
+  return { ...carrega, recarrega: () => setIntent((n) => n + 1) }
 }

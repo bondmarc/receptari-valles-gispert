@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
+import { ErrorDades } from '../dades/repositori'
 import type { Categoria, DadesRecepta, Unitat } from '../dades/tipus'
 import {
   DIFICULTATS,
@@ -31,7 +32,7 @@ export function FormulariRecepta({ inicial, categories, unitats, onDesa, onCance
   const [formulari, setFormulari] = useState(inicial)
   const [errorsEnDesar, setErrorsEnDesar] = useState<Errors>({})
   const [desant, setDesant] = useState(false)
-  const [errorDesant, setErrorDesant] = useState(false)
+  const [errorDesant, setErrorDesant] = useState<string | null>(null)
 
   // Els errors surten en intentar desar i desapareixen a mesura que es corregeixen.
   const errorsActuals = validaFormulari(formulari).errors ?? {}
@@ -51,7 +52,7 @@ export function FormulariRecepta({ inicial, categories, unitats, onDesa, onCance
 
   async function desa() {
     const { dades, errors: nousErrors } = validaFormulari(formulari)
-    setErrorDesant(false)
+    setErrorDesant(null)
     setErrorsEnDesar(nousErrors ?? {})
     if (nousErrors) {
       document.getElementById(Object.keys(nousErrors)[0])?.focus()
@@ -62,7 +63,11 @@ export function FormulariRecepta({ inicial, categories, unitats, onDesa, onCance
       await onDesa(dades)
     } catch (motiu) {
       console.error(motiu)
-      setErrorDesant(true)
+      setErrorDesant(
+        motiu instanceof ErrorDades
+          ? motiu.message
+          : "No s'ha pogut desar la recepta en aquest dispositiu. No tanquis la pantalla i torna-ho a provar.",
+      )
       setDesant(false)
     }
   }
@@ -329,8 +334,7 @@ export function FormulariRecepta({ inicial, categories, unitats, onDesa, onCance
         )}
         {errorDesant && (
           <p className="error-camp" role="alert">
-            No s'ha pogut desar la recepta en aquest dispositiu. No tanquis la pantalla i torna-ho a
-            provar.
+            {errorDesant}
           </p>
         )}
         <div className="accions">

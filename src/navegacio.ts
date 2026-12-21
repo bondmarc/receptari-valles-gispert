@@ -9,18 +9,21 @@ import { useEffect, useSyncExternalStore } from 'react'
 export type Ruta =
   | { pantalla: 'llista' }
   | { pantalla: 'nova' }
+  | { pantalla: 'configuracio' }
   | { pantalla: 'fitxa'; id: string }
   | { pantalla: 'edita'; id: string }
 
 export const adreces = {
   llista: '#/',
   nova: '#/nova',
+  configuracio: '#/configuracio',
   fitxa: (id: string) => `#/recepta/${id}`,
   edita: (id: string) => `#/recepta/${id}/edita`,
 }
 
 export function llegeixRuta(hash: string): Ruta {
   if (hash === adreces.nova) return { pantalla: 'nova' }
+  if (hash === adreces.configuracio) return { pantalla: 'configuracio' }
   const trobada = /^#\/recepta\/([^/]+)(\/edita)?$/.exec(hash)
   if (trobada) return { pantalla: trobada[2] ? 'edita' : 'fitxa', id: trobada[1] }
   return { pantalla: 'llista' }

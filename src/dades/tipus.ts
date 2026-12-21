@@ -1,15 +1,32 @@
-export interface Categoria {
-  id: string
+/** El que omple l'usuari en configurar una categoria. */
+export interface DadesCategoria {
   nom: string
+}
+
+export interface Categoria extends DadesCategoria {
+  id: string
   ordre: number
 }
 
-export interface Unitat {
-  id: string
+/** El que omple l'usuari en configurar una unitat. */
+export interface DadesUnitat {
   nom: string
   /** Forma plural («cullerades»). Si no n'hi ha, es fa servir sempre `nom` («kg»). */
   plural?: string
+}
+
+export interface Unitat extends DadesUnitat {
+  id: string
   ordre: number
+  /** Només la porten g, kg, ml i L. Una unitat sense `conversio` no es converteix mai. */
+  conversio?: Conversio
+}
+
+/** Dues unitats de la mateixa família es poden convertir l'una en l'altra (fase 4). */
+export interface Conversio {
+  familia: 'massa' | 'volum'
+  /** Quantes unitats base (g o ml) són una unitat d'aquestes: 1 per a g, 1000 per a kg. */
+  factor: number
 }
 
 export interface Ingredient {
