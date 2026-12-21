@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Confirmacio } from '../components/Confirmacio'
 import { EstatCarrega } from '../components/EstatCarrega'
+import { Foto } from '../components/Foto'
 import type { Repositori } from '../dades/repositori'
 import { textQuantitat } from '../domini/quantitats'
 import { adreces, navega } from '../navegacio'
@@ -49,6 +50,14 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
         Per a {recepta.persones} {recepta.persones === 1 ? 'persona' : 'persones'} · Dificultat{' '}
         {recepta.dificultat} de 5
       </p>
+      {recepta.foto && (
+        <Foto
+          id={recepta.foto.id}
+          obteFoto={repositori.obteFoto}
+          alt={`Foto del plat: ${recepta.titol}`}
+          className="foto-plat"
+        />
+      )}
       <div className="cos-fitxa">
         <section>
           <h3>Ingredients</h3>
@@ -71,8 +80,18 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
             <p>Encara no hi ha passos.</p>
           ) : (
             <ol className="passos">
-              {recepta.passos.map((pas) => (
-                <li key={pas.id}>{pas.text}</li>
+              {recepta.passos.map((pas, index) => (
+                <li key={pas.id}>
+                  {pas.text}
+                  {pas.fotoId && (
+                    <Foto
+                      id={pas.fotoId}
+                      obteFoto={repositori.obteFoto}
+                      alt={`Foto del pas ${index + 1}`}
+                      className="foto-pas"
+                    />
+                  )}
+                </li>
               ))}
             </ol>
           )}

@@ -1,4 +1,4 @@
-import type { DadesRecepta, Ingredient, Pas } from '../dades/tipus'
+import type { DadesRecepta, FotoPlat, Ingredient, Pas } from '../dades/tipus'
 import { llegeixQuantitat, quantitatEditable } from './quantitats'
 
 export const PERSONES_MIN = 1
@@ -21,6 +21,7 @@ export interface Formulari {
   dificultat: number | null
   ingredients: FilaIngredient[]
   passos: Pas[]
+  foto?: FotoPlat
 }
 
 /** Errors per camp. La clau és l'`id` del camp a la pantalla. */
@@ -61,16 +62,17 @@ export function formulariDeRecepta(recepta: DadesRecepta): Formulari {
       senseQuantitat: quantitat === null,
     })),
     passos: recepta.passos,
+    foto: recepta.foto,
   }
 }
 
 /**
  * Comprova el formulari i, si tot és correcte, retorna les dades a punt per desar. Les files
- * d'ingredient i els passos que s'han deixat del tot en blanc s'ignoren.
+ * d'ingredient i els passos que s'han deixat del tot en blanc s'ignoren. Un pas pot tenir només foto.
  */
 export function validaFormulari(formulari: Formulari): Validacio {
   const errors: Errors = {}
-  const { categoriaId, persones, dificultat } = formulari
+  const { categoriaId, persones, dificultat, foto } = formulari
 
   const titol = formulari.titol.trim()
   if (!titol) errors.titol = 'Escriu el títol de la recepta.'
@@ -102,11 +104,21 @@ export function validaFormulari(formulari: Formulari): Validacio {
   }
 
   const passos = formulari.passos
-    .map((pas) => ({ id: pas.id, text: pas.text.trim() }))
-    .filter((pas) => pas.text)
+    .map(({ id, text, fotoId }) => ({ id, text: text.trim(), ...(fotoId && { fotoId }) }))
+    .filter((pas) => pas.text || pas.fotoId)
 
   if (dificultat === null || Object.keys(errors).length > 0) return { errors }
-  return { dades: { titol, categoriaId, persones, dificultat, ingredients, passos } }
+  return {
+    dades: {
+      titol,
+      categoriaId,
+      persones,
+      dificultat,
+      ingredients,
+      passos,
+      ...(foto && { foto }),
+    },
+  }
 }
 
 /** Mou un element una posició amunt (-1) o avall (+1). Als extrems, deixa la llista igual. */

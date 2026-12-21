@@ -8,6 +8,9 @@ HTMLDialogElement.prototype.showModal = function () {
   this.open = true
 }
 window.scrollTo = vi.fn()
+// Tampoc no pot donar una adreça a una imatge en memòria.
+URL.createObjectURL = () => 'blob:prova'
+URL.revokeObjectURL = () => undefined
 
 afterEach(() => {
   cleanup()
