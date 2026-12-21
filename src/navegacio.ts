@@ -78,6 +78,12 @@ export function cancelaNavegacio() {
   publica({ ...estat, pendent: null })
 }
 
+export const pantallaActual = () => llegeixRuta(estat.hash).pantalla
+
+export function alCanviarPantalla(avisa: () => void) {
+  subscrits.add(avisa)
+}
+
 export function useNavegacio(): Estat {
   return useSyncExternalStore(
     (avisa) => {

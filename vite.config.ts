@@ -10,6 +10,10 @@ export default defineConfig({
     VitePWA({
       // El service worker s'actualitza sol quan hi ha una versió nova.
       registerType: 'autoUpdate',
+      // El registre i la recàrrega els fa src/actualitzacio.ts.
+      injectRegister: false,
+      // Sense això, la versió nova quedaria esperant que es tanquessin totes les finestres.
+      workbox: { skipWaiting: true, clientsClaim: true },
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'Receptari Vallès Gispert',
