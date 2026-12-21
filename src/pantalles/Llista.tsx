@@ -18,9 +18,14 @@ export function Llista({ repositori }: { repositori: Repositori }) {
     <>
       <div className="capcalera-pantalla">
         <h2>Receptes</h2>
-        <a className="boto principal" href={adreces.nova}>
-          Nova recepta
-        </a>
+        <div className="accions">
+          <a className="boto" href={adreces.configuracio}>
+            Configuració
+          </a>
+          <a className="boto principal" href={adreces.nova}>
+            Nova recepta
+          </a>
+        </div>
       </div>
       {receptes.length === 0 ? (
         <p className="avis">Encara no hi ha cap recepta. Comença amb «Nova recepta».</p>

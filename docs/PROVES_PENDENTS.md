@@ -53,3 +53,30 @@ per separat a cada dispositiu.
 
 Resultat (2026-12-21, segons l'usuari): «He provat els 8 punts, cap error, tot bé.» No ha detallat amb
 quins dispositius ho ha provat.
+
+## Fase 2 – Configurar categories i unitats (pendent de validació)
+
+Fes-les al mòbil quan la fase 2 estigui publicada, i repeteix almenys la 2 i la 4 a l'ordinador. Si
+a la llista de receptes no surt el botó «Configuració», tanca l'app del tot i torna-la a obrir (una
+o dues vegades).
+
+- [ ] **1. Les receptes hi són:** abans de res, obre dues o tres receptes que ja tenies. Han de
+      sortir senceres, amb la categoria, les quantitats i les unitats de sempre.
+- [ ] **2. Afegir:** toca «Configuració». A «Categoria nova» escriu «Pa» i toca «Afegeix la
+      categoria». A «Unitat nova» escriu «got», al plural «gots», i toca «Afegeix la unitat». Crea
+      una recepta de categoria «Pa» amb 2 gots de farina: a la fitxa hi ha de dir «2 gots».
+- [ ] **3. Noms repetits i buits:** afegeix la categoria «CARN»: ha de dir que ja hi ha «Carn».
+      Deixa la casella buida i toca «Afegeix la categoria»: t'ha de demanar el nom.
+- [ ] **4. Canviar de nom:** toca ✎ al costat de «Pa», escriu «Pa i coques» i toca «Desa». A la
+      llista de receptes, la recepta ha de sortir amb el nom nou.
+- [ ] **5. Esborrar un element en ús:** a Configuració, toca ✕ al costat de «Pa i coques». Ha de dir
+      que no es pot esborrar i quantes receptes la fan servir.
+- [ ] **6. Esborrar un element lliure:** afegeix una categoria «Prova» i toca ✕. Amb «No,
+      conserva-la» no ha de passar res; amb «Sí, esborra-la» ha de desaparèixer.
+- [ ] **7. Ordenar:** puja una categoria amb ▲. Toca «Nova recepta» i obre el desplegable de
+      categories: ha de seguir el mateix ordre.
+- [ ] **8. Es conserva:** tanca l'app del tot i torna-la a obrir. Els canvis hi han de ser.
+- [ ] **9. Comoditat:** comprova que els botons ▲ ▼ ✎ ✕ es toquen bé amb el dit, al mòbil i a la
+      tauleta.
+
+La configuració, com les receptes, es guarda per separat a cada dispositiu fins a la fase 5.

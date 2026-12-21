@@ -19,8 +19,10 @@ en català senzill i, quan hagi de fer alguna cosa, dona-li passos concrets.
 - Idioma de la interfície: català.
 - En recalcular quantitats segons el nombre de persones, les unitats es converteixen
   automàticament (per exemple, 1.500 g passa a 1,5 kg).
-- Les categories i les unitats són dades desades, no valors fixats al codi. L'usuari les podrà
-  configurar a la fase 2.
+- Les categories i les unitats són dades desades, no valors fixats al codi. Es configuren a
+  la pantalla de Configuració (fase 2). A la fase 5, només ho podrà fer l'administrador.
+- Només es converteixen g↔kg i ml↔L (camp `conversio` de la unitat). Les unitats que afegeix
+  l'usuari no es converteixen mai.
 - Les pantalles només accedeixen a les dades a través de la interfície `src/dades/repositori.ts`
   (ara IndexedDB; Supabase a la fase 5).
 - Reconeixement de veu: Web Speech API del navegador (fase 7). L'iPhone no és prioritari.

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Confirmacio } from './components/Confirmacio'
 import type { Repositori } from './dades/repositori'
 import { cancelaNavegacio, llegeixRuta, navega, useNavegacio } from './navegacio'
+import { Configuracio } from './pantalles/Configuracio'
 import { Edicio } from './pantalles/Edicio'
 import { Fitxa } from './pantalles/Fitxa'
 import { Llista } from './pantalles/Llista'
@@ -22,6 +23,7 @@ function App({ repositori }: { repositori: Repositori }) {
       <main key={hash}>
         {ruta.pantalla === 'llista' && <Llista repositori={repositori} />}
         {ruta.pantalla === 'fitxa' && <Fitxa repositori={repositori} id={ruta.id} />}
+        {ruta.pantalla === 'configuracio' && <Configuracio repositori={repositori} />}
         {ruta.pantalla === 'nova' && <Edicio repositori={repositori} />}
         {ruta.pantalla === 'edita' && <Edicio repositori={repositori} id={ruta.id} />}
       </main>

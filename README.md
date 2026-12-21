@@ -1,6 +1,6 @@
 # Receptari Vallès Gispert
 
-App web familiar (PWA) per crear i consultar receptes de cuina. Estat actual: **fase 1 validada** (crear, editar i veure receptes). Vegeu `docs/ESTAT_FASES.md`.
+App web familiar (PWA) per crear i consultar receptes de cuina. Estat actual: **fase 2 pendent de validació** (configurar categories i unitats). Vegeu `docs/ESTAT_FASES.md`.
 
 ## Què cal tenir instal·lat
 

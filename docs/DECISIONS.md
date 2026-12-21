@@ -61,3 +61,29 @@ Preses per Claude durant la fase 1. L'usuari les pot revisar.
 | 2026-12-21 | Es demana confirmació en sortir del formulari amb canvis sense desar.                                                                | Al mòbil és fàcil tocar «enrere» sense voler.                        |
 | 2026-12-21 | Navegació pròpia amb adreces `#/...`, sense llibreria.                                                                               | Només hi ha quatre pantalles.                                        |
 | 2026-12-21 | Llibreria nova només per a les proves: `fake-indexeddb` (simula la base de dades del navegador).                                     | No forma part de l'app publicada.                                    |
+
+## Decisions de l'usuari per a la fase 2 (2026-12-21)
+
+| Data       | Decisió                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-21 | Una pantalla de Configuració amb dues llistes, categories i unitats, per afegir, canviar de nom i esborrar.         |
+| 2026-12-21 | No es pot esborrar un element en ús. L'app diu quantes receptes el fan servir.                                      |
+| 2026-12-21 | Un canvi de nom s'aplica a totes les receptes.                                                                      |
+| 2026-12-21 | Les categories s'ordenen amb ▲▼.                                                                                    |
+| 2026-12-21 | Les unitats noves s'escalaran per persones (fase 4), però no es convertiran mai. Només es converteixen g↔kg i ml↔L. |
+| 2026-12-21 | De moment, qualsevol persona pot configurar. A la fase 5, només l'administrador.                                    |
+
+## Decisions tècniques de la fase 2 (2026-12-21)
+
+Preses per Claude durant la fase 2. L'usuari les pot revisar.
+
+| Data       | Decisió                                                                                                                                                  | Motiu                                                                                                                                                        |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-21 | Cada unitat convertible porta el camp `conversio`, amb la família (massa o volum) i el factor (g 1, kg 1000; ml 1, L 1000). Les altres no en porten.     | La fase 4 només haurà de mirar si dues unitats són de la mateixa família.                                                                                    |
+| 2026-12-21 | La base de dades del dispositiu passa de la versió 1 a la 2 en obrir l'app. Només s'afegeix `conversio` a les quatre unitats; les receptes no es toquen. | Els dispositius que ja tenen l'app conserven les dades. Conseqüència: no es pot tornar a publicar la fase 1 tal com era, perquè no sabria obrir la versió 2. |
+| 2026-12-21 | Canviar el nom d'una unitat convertible en conserva la conversió. Si s'esborra i es torna a afegir, ja no es converteix (l'app n'avisa).                 | La conversió va lligada a la unitat, no al nom.                                                                                                              |
+| 2026-12-21 | Les unitats tenen un plural opcional (got / gots).                                                                                                       | Les unitats inicials ja en tenien; així es llegeix «2 gots».                                                                                                 |
+| 2026-12-21 | No s'admeten noms buits ni repetits, sense distingir majúscules. Els accents sí que compten. En les unitats també es compara el plural.                  | Evita dues opcions que semblin la mateixa.                                                                                                                   |
+| 2026-12-21 | No es pot esborrar l'última categoria.                                                                                                                   | La categoria és obligatòria: sense cap, no es podrien crear receptes.                                                                                        |
+| 2026-12-21 | En desar una recepta es comprova que la categoria i les unitats encara existeixin.                                                                       | Evita receptes òrfenes si s'esborren des d'una altra finestra.                                                                                               |
+| 2026-12-21 | Les unitats no es poden ordenar; les noves van al final.                                                                                                 | La proposta aprovada només preveu ordenar les categories.                                                                                                    |
