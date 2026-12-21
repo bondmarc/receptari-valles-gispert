@@ -80,3 +80,8 @@ o dues vegades).
       tauleta.
 
 La configuració, com les receptes, es guarda per separat a cada dispositiu fins a la fase 5.
+
+## Actualització automàtica (pendent de validació)
+
+- [ ] **La versió nova arriba sola:** quan es publiqui un canvi posterior a aquest, obre l'app a la
+      llista de receptes amb internet. En uns segons s'ha d'actualitzar sola, sense tancar-la.
