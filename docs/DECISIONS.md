@@ -30,3 +30,9 @@ Preses per Claude durant la fase 0. L'usuari les pot revisar.
 | 2026-12-21 | Icones provisionals: quadrat terracota (#b5462b) amb les lletres «RVG». Mides 192, 512, 512 «maskable» i 180 (iPhone).         | Provisionals; es poden canviar per un disseny definitiu.                                                                         |
 | 2026-12-21 | Colors base: terracota (#b5462b) com a color principal i crema (#fff8ef) com a fons.                                           | Provisionals, pensats per a un receptari. Es poden canviar.                                                                      |
 | 2026-12-21 | `.env.example` amb les variables `VITE_SUPABASE_URL` i `VITE_SUPABASE_ANON_KEY`, buides.                                       | Deixa preparat on aniran les claus de la fase 5.                                                                                 |
+
+## Publicació (2026-12-21)
+
+| Data       | Decisió                                                                                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-21 | L'app es publica a Vercel, a https://receptari-valles-gispert.vercel.app, amb publicació automàtica cada vegada que es puja un canvi a `main`. |

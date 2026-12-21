@@ -1,6 +1,6 @@
 # Receptari Vallès Gispert
 
-App web familiar (PWA) per crear i consultar receptes de cuina. Estat actual: **fase 0** (base del
+App web familiar (PWA) per crear i consultar receptes de cuina. Estat actual: **fase 0 validada** (base del
 projecte). Vegeu `docs/ESTAT_FASES.md`.
 
 ## Què cal tenir instal·lat
@@ -27,5 +27,7 @@ projecte). Vegeu `docs/ESTAT_FASES.md`.
 - `npm test`: proves automàtiques.
 - `npm run lint`: revisió del codi i del format.
 - `npm run format`: corregeix el format automàticament.
+
+App publicada: https://receptari-valles-gispert.vercel.app (es publica sola des de `main`).
 
 Més informació per a qui desenvolupi: `CLAUDE.md` i la carpeta `docs/`.
