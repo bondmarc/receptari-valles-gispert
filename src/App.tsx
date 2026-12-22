@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Confirmacio } from './components/Confirmacio'
 import type { Repositori } from './dades/repositori'
+import { FILTRE_BUIT } from './domini/cerca'
 import { cancelaNavegacio, llegeixRuta, navega, useNavegacio } from './navegacio'
 import { Configuracio } from './pantalles/Configuracio'
 import { Edicio } from './pantalles/Edicio'
@@ -10,6 +11,8 @@ import { Llista } from './pantalles/Llista'
 function App({ repositori }: { repositori: Repositori }) {
   const { hash, pendent } = useNavegacio()
   const ruta = llegeixRuta(hash)
+  // És aquí perquè la cerca es conservi en obrir una recepta i tornar a la llista.
+  const [filtre, setFiltre] = useState(FILTRE_BUIT)
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -21,7 +24,9 @@ function App({ repositori }: { repositori: Repositori }) {
         <h1>Receptari Vallès Gispert</h1>
       </header>
       <main key={hash}>
-        {ruta.pantalla === 'llista' && <Llista repositori={repositori} />}
+        {ruta.pantalla === 'llista' && (
+          <Llista repositori={repositori} filtre={filtre} onFiltre={setFiltre} />
+        )}
         {ruta.pantalla === 'fitxa' && <Fitxa repositori={repositori} id={ruta.id} />}
         {ruta.pantalla === 'configuracio' && <Configuracio repositori={repositori} />}
         {ruta.pantalla === 'nova' && <Edicio repositori={repositori} />}

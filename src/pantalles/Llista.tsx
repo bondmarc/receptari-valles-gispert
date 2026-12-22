@@ -2,10 +2,17 @@ import { useCallback } from 'react'
 import { EstatCarrega } from '../components/EstatCarrega'
 import { Foto } from '../components/Foto'
 import type { Repositori } from '../dades/repositori'
+import { FILTRE_BUIT, filtraReceptes, type Filtre } from '../domini/cerca'
 import { adreces } from '../navegacio'
 import { useCarrega } from '../useCarrega'
 
-export function Llista({ repositori }: { repositori: Repositori }) {
+interface Props {
+  repositori: Repositori
+  filtre: Filtre
+  onFiltre: (filtre: Filtre) => void
+}
+
+export function Llista({ repositori, filtre, onFiltre }: Props) {
   const carrega = useCarrega(
     useCallback(
       () => Promise.all([repositori.llistaReceptes(), repositori.llistaCategories()]),
@@ -14,6 +21,16 @@ export function Llista({ repositori }: { repositori: Repositori }) {
   )
   if (carrega.estat !== 'llest') return <EstatCarrega estat={carrega.estat} />
   const [receptes, categories] = carrega.dades
+  // Una categoria marcada es pot haver esborrat a Configuració.
+  const marcades = filtre.categories.filter((id) => categories.some((c) => c.id === id))
+  const trobades = filtraReceptes(receptes, { ...filtre, categories: marcades })
+  const filtrant = filtre.text.trim() !== '' || marcades.length > 0
+
+  const canviaCategoria = (id: string) =>
+    onFiltre({
+      ...filtre,
+      categories: marcades.includes(id) ? marcades.filter((m) => m !== id) : [...marcades, id],
+    })
 
   return (
     <>
@@ -28,11 +45,59 @@ export function Llista({ repositori }: { repositori: Repositori }) {
           </a>
         </div>
       </div>
+      {receptes.length > 0 && (
+        <form
+          role="search"
+          className="cerca"
+          onSubmit={(e) => {
+            e.preventDefault()
+            // Al mòbil, «Cerca» amaga el teclat perquè es vegin els resultats.
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+          }}
+        >
+          <div className="camp">
+            <label htmlFor="cerca">Cerca per títol o ingredient</label>
+            <input
+              id="cerca"
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              placeholder="Per exemple, bacallà"
+              value={filtre.text}
+              onChange={(e) => onFiltre({ ...filtre, text: e.target.value })}
+            />
+          </div>
+          <div role="group" aria-label="Filtra per categoria" className="filtre-categories">
+            {categories.map(({ id, nom }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={marcades.includes(id)}
+                onClick={() => canviaCategoria(id)}
+              >
+                {nom}
+              </button>
+            ))}
+          </div>
+          <div className="resultat-cerca">
+            <p role="status" className="detall">
+              {filtrant && `${trobades.length} de ${receptes.length} receptes`}
+            </p>
+            {filtrant && (
+              <button type="button" className="boto" onClick={() => onFiltre(FILTRE_BUIT)}>
+                Treu els filtres
+              </button>
+            )}
+          </div>
+        </form>
+      )}
       {receptes.length === 0 ? (
         <p className="avis">Encara no hi ha cap recepta. Comença amb «Nova recepta».</p>
+      ) : trobades.length === 0 ? (
+        <p className="avis">Cap recepta no compleix aquesta cerca.</p>
       ) : (
         <ul className="llista-receptes">
-          {receptes.map((recepta) => (
+          {trobades.map((recepta) => (
             <li key={recepta.id}>
               <a href={adreces.fitxa(recepta.id)}>
                 <span className="resum">
