@@ -164,7 +164,12 @@ Fes-les al mòbil quan el canvi estigui publicat.
 
 ## Fase 5 – Receptes compartides (pendent de validació)
 
-Necessites dos dispositius, per exemple el mòbil i l'ordinador. Abans, cal tenir Vercel configurat.
+Necessites dos dispositius, per exemple el mòbil i l'ordinador. Vercel ja està configurat, segons
+l'usuari (2026-12-22).
+
+Abans de publicar, fes les proves 1, 4 i 10 a la versió de prova, amb una recepta nova amb foto. La
+versió de prova té dades separades i no hi surten les receptes que ja tenies: la prova 2 només es pot
+fer un cop publicada.
 
 - [ ] **1. Entrar:** obre l'app. Ha de demanar un codi. Escriu-ne un d'inventat: no t'ha de deixar
       entrar. Escriu la teva frase d'administrador: has de veure la llista, buida.

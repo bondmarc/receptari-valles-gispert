@@ -69,8 +69,8 @@ L'estat de cada fase és a `docs/ESTAT_FASES.md`.
    feta, passa tota la bateria: `npm run lint`, `npm test` i `npm run build`. Les tres han de
    passar. A l'informe, digues si s'han executat després de l'últim canvi.
 3. **Mai secrets al repositori.** Les claus i contrasenyes van a Vercel (Environment Variables) o,
-   en local, al fitxer `.env`, que és al `.gitignore`. Al repositori només hi ha `.env.example`, amb els noms de les variables i sense
-   valors.
+   en local, al fitxer `.env`, que és al `.gitignore`. Al repositori només hi ha
+   `.env.example`, amb els noms de les variables i sense valors.
 4. **Mantén al dia la carpeta `docs/`:**
    - `docs/DECISIONS.md`: cada decisió de disseny nova, amb la data.
    - `docs/ESTAT_FASES.md`: estat de cada fase (pendent, en curs, pendent de validació, validada).
