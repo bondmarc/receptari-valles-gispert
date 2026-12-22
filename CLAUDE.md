@@ -36,7 +36,7 @@ El detall i la data de cada decisió és a `docs/DECISIONS.md`.
 | 0    | Base del projecte                                                                                                                                             |
 | 1    | Crear, editar i veure receptes (títol, categoria, persones, dificultat de 1 a 5, ingredients amb quantitat i unitat opcionals, passos que es poden reordenar) |
 | 2    | Categories i unitats configurables                                                                                                                            |
-| 3    | Fotos (la del plat i, opcionalment, una de baixa resolució per pas)                                                                                           |
+| 3    | Foto del plat (les dels passos es van treure el 2026-12-22)                                                                                                   |
 | 4    | Cerca per text i per categoria, i recàlcul per persones                                                                                                       |
 | 5    | Comptes, rols i sincronització amb Supabase                                                                                                                   |
 | 6    | Mode sense connexió                                                                                                                                           |

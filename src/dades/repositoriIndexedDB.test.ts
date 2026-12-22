@@ -211,16 +211,14 @@ describe("Configuració d'unitats", () => {
 const jpeg = (text: string) => new Blob([text], { type: 'image/jpeg' })
 const textFoto = async (id: string) => (await repositori.obteFoto(id))?.text()
 
-/** Truita amb foto del plat (més miniatura) i foto al pas 2. */
+/** Truita amb foto del plat, més la miniatura. */
 const AMB_FOTOS: DadesRecepta = {
   ...TRUITA,
-  passos: [TRUITA.passos[0], { ...TRUITA.passos[1], fotoId: 'f-pas' }],
   foto: { id: 'f-plat', miniaturaId: 'f-mini' },
 }
 const FOTOS = new Map([
   ['f-plat', jpeg('plat')],
   ['f-mini', jpeg('mini')],
-  ['f-pas', jpeg('pas')],
 ])
 
 /** Totes les fotos que ocupen espai al dispositiu, es facin servir o no. */
@@ -246,29 +244,27 @@ describe('Fotos', () => {
     expect(await repositori.obteRecepta(id)).toMatchObject(AMB_FOTOS)
     expect(await textFoto('f-plat')).toBe('plat')
     expect(await textFoto('f-mini')).toBe('mini')
-    expect(await textFoto('f-pas')).toBe('pas')
     expect((await repositori.obteFoto('f-plat'))?.type).toBe('image/jpeg')
     expect(await repositori.obteFoto('cap')).toBeUndefined()
   })
 
   it('no desa les fotos noves que la recepta ja no fa servir', async () => {
     await repositori.creaRecepta(AMB_FOTOS, new Map([...FOTOS, ['descartada', jpeg('x')]]))
-    expect(await fotosDesades()).toEqual(['f-mini', 'f-pas', 'f-plat'])
+    expect(await fotosDesades()).toEqual(['f-mini', 'f-plat'])
   })
 
   it("en canviar o treure una foto, esborra l'anterior i conserva la resta", async () => {
     const { id } = await repositori.creaRecepta(AMB_FOTOS, FOTOS)
-    const passos = [TRUITA.passos[0], { ...TRUITA.passos[1], fotoId: 'f-nova' }]
     await repositori.actualitzaRecepta(
       id,
-      { ...AMB_FOTOS, passos },
+      { ...TRUITA, foto: { id: 'f-nova', miniaturaId: 'f-mini' } },
       new Map([['f-nova', jpeg('nova')]]),
     )
-    expect(await fotosDesades()).toEqual(['f-mini', 'f-nova', 'f-plat'])
+    expect(await fotosDesades()).toEqual(['f-mini', 'f-nova'])
 
-    await repositori.actualitzaRecepta(id, { ...TRUITA, passos })
+    await repositori.actualitzaRecepta(id, TRUITA)
     expect(await repositori.obteRecepta(id)).not.toHaveProperty('foto')
-    expect(await fotosDesades()).toEqual(['f-nova'])
+    expect(await fotosDesades()).toEqual([])
   })
 
   it('esborrar una recepta esborra les seves fotos i no les de les altres', async () => {
@@ -288,29 +284,44 @@ describe('Fotos', () => {
     await expect(repositori.creaRecepta(AMB_FOTOS)).rejects.toThrow(ErrorDades)
     const recepta = await repositori.creaRecepta(TRUITA)
     await expect(
-      repositori.actualitzaRecepta(recepta.id, AMB_FOTOS, new Map([['f-pas', jpeg('pas')]])),
+      repositori.actualitzaRecepta(recepta.id, AMB_FOTOS, new Map([['f-plat', jpeg('plat')]])),
     ).rejects.toThrow('Alguna foto')
     expect(await repositori.llistaReceptes()).toEqual([recepta])
     expect(await fotosDesades()).toEqual([])
   })
 })
 
-describe('Pas de versions anteriors a la fase 3', () => {
+describe('Pas de versions anteriors', () => {
   const recepta = { ...TRUITA, id: 'r1', creadaEl: '2026-12-01', modificadaEl: '2026-12-02' }
   const pa = { id: 'pa', nom: 'Pa', ordre: 9 }
 
-  /** Crea la base de dades tal com la deixava la fase 1 (sense conversions) o la fase 2. */
-  function creaBaseAntiga(versio: 1 | 2): Promise<void> {
+  /** Crea la base de dades tal com la deixava cada fase: la 1, sense conversions; la 3, amb fotos. */
+  function creaBaseAntiga(
+    versio: 1 | 2 | 3,
+    receptes: object[] = [recepta],
+    fotos: string[] = [],
+  ): Promise<void> {
     return new Promise((resol, rebutja) => {
       const peticio = indexedDB.open(nomBase, versio)
       peticio.onupgradeneeded = () => {
         const base = peticio.result
-        base.createObjectStore('receptes', { keyPath: 'id' }).add(recepta)
+        const magatzem = base.createObjectStore('receptes', { keyPath: 'id' })
+        receptes.forEach((r) => magatzem.add(r))
+        if (versio === 3) {
+          const magatzemFotos = base.createObjectStore('fotos', { keyPath: 'id' })
+          fotos.forEach((id) =>
+            magatzemFotos.add({
+              id,
+              tipus: 'image/jpeg',
+              bytes: new TextEncoder().encode(id).buffer,
+            }),
+          )
+        }
         const categories = base.createObjectStore('categories', { keyPath: 'id' })
         ;[...CATEGORIES_INICIALS, pa].forEach((c) => categories.add(c))
         const unitats = base.createObjectStore('unitats', { keyPath: 'id' })
         UNITATS_INICIALS.forEach(({ conversio, ...unitat }) =>
-          unitats.add(versio === 2 && conversio ? { ...unitat, conversio } : unitat),
+          unitats.add(versio >= 2 && conversio ? { ...unitat, conversio } : unitat),
         )
       }
       peticio.onsuccess = () => {
@@ -334,4 +345,37 @@ describe('Pas de versions anteriors a la fase 3', () => {
       expect((await repositori.obteRecepta('r1'))?.creadaEl).toBe('2026-12-01')
     },
   )
+
+  it('des de la fase 3, treu les fotos dels passos i conserva la resta', async () => {
+    const foto = { id: 'f-plat', miniaturaId: 'f-mini' }
+    const ambFotos = {
+      ...recepta,
+      foto,
+      passos: [
+        { id: 'p1', text: 'Batre', fotoId: 'f-1' },
+        { id: 'p2', text: '', fotoId: 'f-2' },
+        { id: 'p3', text: 'Coure' },
+      ],
+    }
+    const nomesFotos = { ...recepta, id: 'r2', passos: [{ id: 'p4', text: '', fotoId: 'f-3' }] }
+    const sense = { ...recepta, id: 'r3' }
+    await creaBaseAntiga(
+      3,
+      [ambFotos, nomesFotos, sense],
+      ['f-plat', 'f-mini', 'f-1', 'f-2', 'f-3'],
+    )
+
+    expect(await repositori.obteRecepta('r1')).toEqual({
+      ...recepta,
+      foto,
+      passos: [
+        { id: 'p1', text: 'Batre' },
+        { id: 'p3', text: 'Coure' },
+      ],
+    })
+    expect(await repositori.obteRecepta('r2')).toEqual({ ...nomesFotos, passos: [] })
+    expect(await repositori.obteRecepta('r3')).toEqual(sense)
+    expect(await fotosDesades()).toEqual(['f-mini', 'f-plat'])
+    expect(await textFoto('f-plat')).toBe('f-plat')
+  })
 })

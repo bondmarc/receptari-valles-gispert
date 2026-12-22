@@ -12,7 +12,6 @@ export interface Mida {
 
 export const MIDA_PLAT: Mida = { costat: 1200, pes: 200_000 }
 export const MIDA_MINIATURA: Mida = { costat: 400, pes: 30_000 }
-export const MIDA_PAS: Mida = { costat: 600, pes: 60_000 }
 
 const QUALITATS = [0.82, 0.74, 0.66, 0.58, 0.5]
 

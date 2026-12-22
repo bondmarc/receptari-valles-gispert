@@ -41,8 +41,6 @@ export interface Ingredient {
 export interface Pas {
   id: string
   text: string
-  /** Foto opcional, en baixa resolució. */
-  fotoId?: string
 }
 
 /** La foto del plat es desa en dues mides. Cada identificador porta a una imatge. */

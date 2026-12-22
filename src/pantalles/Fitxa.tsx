@@ -124,18 +124,8 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
             <p>Encara no hi ha passos.</p>
           ) : (
             <ol className="passos">
-              {recepta.passos.map((pas, index) => (
-                <li key={pas.id}>
-                  {pas.text}
-                  {pas.fotoId && (
-                    <Foto
-                      id={pas.fotoId}
-                      obteFoto={repositori.obteFoto}
-                      alt={`Foto del pas ${index + 1}`}
-                      className="foto-pas"
-                    />
-                  )}
-                </li>
+              {recepta.passos.map((pas) => (
+                <li key={pas.id}>{pas.text}</li>
               ))}
             </ol>
           )}

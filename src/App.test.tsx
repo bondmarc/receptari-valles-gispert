@@ -155,7 +155,7 @@ describe('App', () => {
     expect(await screen.findByText(/Encara no hi ha cap recepta/)).toBeInTheDocument()
   })
 
-  it("desa la foto del plat i la d'un pas, que segueix el pas quan es reordena", async () => {
+  it("desa la foto del plat, i als passos no se n'hi pot posar cap", async () => {
     const { id } = await desaExemple()
     const { container } = render(<App repositori={repositori} />)
     act(() => navega(adreces.edita(id)))
@@ -163,18 +163,11 @@ describe('App', () => {
     triaFitxer('Càmera, foto del plat', 'plat')
     expect(screen.getByRole('button', { name: 'Desa la recepta' })).toBeDisabled()
     expect(await screen.findByAltText('Foto del plat')).toBeInTheDocument()
-    triaFitxer('Fitxer, foto del pas 1', 'bullir')
-    expect(await screen.findByAltText('Foto del pas 1')).toBeInTheDocument()
-    clica('Baixa el pas 1')
-    expect(await screen.findByAltText('Foto del pas 2')).toBeInTheDocument()
+    expect(screen.queryByLabelText(/foto del pas/)).not.toBeInTheDocument()
     clica('Desa la recepta')
 
     expect(await screen.findByAltText('Foto del plat: Escudella')).toBeInTheDocument()
-    expect(await screen.findByAltText('Foto del pas 2')).toBeInTheDocument()
     const desada = await repositori.obteRecepta(id)
-    expect(desada?.passos.map((p) => p.text)).toEqual(['Servir', 'Bullir'])
-    expect(desada?.passos[0]).not.toHaveProperty('fotoId')
-    expect(await textFoto(desada?.passos[1].fotoId)).toBe('bullir-600')
     expect(await textFoto(desada?.foto?.id)).toBe('plat-1200')
     expect(await textFoto(desada?.foto?.miniaturaId)).toBe('plat-400')
 

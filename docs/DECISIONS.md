@@ -146,3 +146,15 @@ Preses per Claude durant la fase 4. L'usuari les pot revisar.
 | 2026-12-21 | La cerca compara el començament de les paraules: «all» troba «alls», però no «bacallà».                                  | Menys resultats que no toquen.                                                                                                 |
 | 2026-12-21 | Si s'escriuen diverses paraules, hi han de ser totes, en qualsevol ordre.                                                | Permet buscar per dos ingredients alhora.                                                                                      |
 | 2026-12-21 | La cerca es conserva en obrir una recepta i tornar. Es perd en tancar l'app o si l'app es recarrega amb una versió nova. | Es poden mirar uns quants resultats sense tornar a buscar.                                                                     |
+
+## Canvi de la fase 3: sense fotos als passos (2026-12-22)
+
+Decisió de l'usuari: «crec que les fotos en els passos serà massa i no ho faré servir». Només es
+conserva la foto del plat. Substitueix les decisions del 2026-12-21 sobre la foto opcional per pas i
+sobre els passos que només tenen foto.
+
+Decisions tècniques de Claude. L'usuari les pot revisar.
+
+| Data       | Decisió                                                                                                                                                                                        | Motiu                                                                                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-22 | La base de dades del dispositiu passa a la versió 4. En obrir la versió nova, s'esborren les fotos dels passos i els passos que només tenien foto. Els textos i la foto del plat no es toquen. | No queden fotos amagades ocupant espai ni passos en blanc. Conseqüència: no es pot desfer, ni tornar a publicar una versió anterior de l'app tal com era. |
