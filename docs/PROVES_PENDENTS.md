@@ -171,6 +171,11 @@ Abans de publicar, fes les proves 1, 4 i 10 a la versió de prova, amb una recep
 versió de prova té dades separades i no hi surten les receptes que ja tenies: la prova 2 només es pot
 fer un cop publicada.
 
+Resultat a la versió de prova (2026-12-22, segons l'usuari): «Ja he fet les proves. funciona bé tot.»
+Eren cinc: entrar, crear una recepta amb foto, veure-la des d'una altra finestra, els permisos d'un
+autor, i baixar una còpia i recuperar-ne una recepta. Les caselles de sota queden per marcar amb l'app
+publicada, sobretot al mòbil.
+
 - [ ] **1. Entrar:** obre l'app. Ha de demanar un codi. Escriu-ne un d'inventat: no t'ha de deixar
       entrar. Escriu la teva frase d'administrador: has de veure la llista, buida.
 - [ ] **2. Pujar receptes:** al mòbil, «Opcions» → «Receptes d'aquest dispositiu». Marca les bones i
