@@ -165,7 +165,7 @@ Fes-les al mòbil quan el canvi estigui publicat.
 Resultat (2026-12-22, segons l'usuari): «He comprovat que ja no hi ha fotos als passos.» No ha detallat
 amb quin dispositiu ni ha esmentat les proves 2 i 3 (editar un pas i canviar la foto del plat).
 
-## Fase 5 – Receptes compartides (pendent de validació)
+## Fase 5 – Receptes compartides (validada per l'usuari el 2026-12-22)
 
 Necessites dos dispositius, per exemple el mòbil i l'ordinador. Vercel ja està configurat, segons
 l'usuari (2026-12-22).
@@ -203,3 +203,9 @@ publicada, sobretot al mòbil.
       fitxer: l'esborrada ha de sortir marcada. Recupera-la i comprova que torna amb la foto.
 - [ ] **12. Treure l'accés:** treu l'accés a l'usuari de prova. Al seu dispositiu, en sincronitzar,
       ha de tornar a demanar el codi.
+
+Resultat amb l'app publicada (2026-12-22, segons l'usuari): «Al mòbil ha anat bé.» Se li havia demanat
+entrar, pujar les receptes del mòbil i consultar-les en mode avió. No ha detallat els punts un per un i
+per això les caselles queden sense marcar. No consta que s'hagin provat a mà la 6 (editor), la 7
+(sincronitzar un canvi), la 8 (dues persones alhora) ni la 12 (treure l'accés): Claude només les ha
+comprovat amb proves automàtiques o en un navegador automatitzat.
