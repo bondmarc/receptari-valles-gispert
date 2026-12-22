@@ -150,7 +150,7 @@ tot i torna-la a obrir.
 Resultat (2026-12-22, segons l'usuari): «he provat els 10 punts i tot bé». No ha detallat amb quins
 dispositius ho ha provat.
 
-## Canvi de la fase 3 – Sense fotos als passos (pendent de validació)
+## Canvi de la fase 3 – Sense fotos als passos (validat per l'usuari el 2026-12-22)
 
 Fes-les al mòbil quan el canvi estigui publicat.
 
@@ -161,6 +161,9 @@ Fes-les al mòbil quan el canvi estigui publicat.
       d'un pas i desa.
 - [ ] **3. Foto del plat:** canvia la foto del plat i desa. S'ha de veure la nova a la fitxa i a la
       llista.
+
+Resultat (2026-12-22, segons l'usuari): «He comprovat que ja no hi ha fotos als passos.» No ha detallat
+amb quin dispositiu ni ha esmentat les proves 2 i 3 (editar un pas i canviar la foto del plat).
 
 ## Fase 5 – Receptes compartides (pendent de validació)
 
