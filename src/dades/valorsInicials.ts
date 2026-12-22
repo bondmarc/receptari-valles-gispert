@@ -1,4 +1,4 @@
-import type { Categoria, Unitat } from './tipus'
+import type { Categoria, Unitat } from './tipus.js'
 
 /*
  * Llistes amb què s'omple la base de dades el primer cop que s'obre l'app. A partir d'aquí manen

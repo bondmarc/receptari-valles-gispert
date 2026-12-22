@@ -150,7 +150,7 @@ tot i torna-la a obrir.
 Resultat (2026-12-22, segons l'usuari): «he provat els 10 punts i tot bé». No ha detallat amb quins
 dispositius ho ha provat.
 
-## Canvi de la fase 3 – Sense fotos als passos (pendent de validació)
+## Canvi de la fase 3 – Sense fotos als passos (validat per l'usuari el 2026-12-22)
 
 Fes-les al mòbil quan el canvi estigui publicat.
 
@@ -161,3 +161,45 @@ Fes-les al mòbil quan el canvi estigui publicat.
       d'un pas i desa.
 - [ ] **3. Foto del plat:** canvia la foto del plat i desa. S'ha de veure la nova a la fitxa i a la
       llista.
+
+Resultat (2026-12-22, segons l'usuari): «He comprovat que ja no hi ha fotos als passos.» No ha detallat
+amb quin dispositiu ni ha esmentat les proves 2 i 3 (editar un pas i canviar la foto del plat).
+
+## Fase 5 – Receptes compartides (pendent de validació)
+
+Necessites dos dispositius, per exemple el mòbil i l'ordinador. Vercel ja està configurat, segons
+l'usuari (2026-12-22).
+
+Abans de publicar, fes les proves 1, 4 i 10 a la versió de prova, amb una recepta nova amb foto. La
+versió de prova té dades separades i no hi surten les receptes que ja tenies: la prova 2 només es pot
+fer un cop publicada.
+
+Resultat a la versió de prova (2026-12-22, segons l'usuari): «Ja he fet les proves. funciona bé tot.»
+Eren cinc: entrar, crear una recepta amb foto, veure-la des d'una altra finestra, els permisos d'un
+autor, i baixar una còpia i recuperar-ne una recepta. Les caselles de sota queden per marcar amb l'app
+publicada, sobretot al mòbil.
+
+- [ ] **1. Entrar:** obre l'app. Ha de demanar un codi. Escriu-ne un d'inventat: no t'ha de deixar
+      entrar. Escriu la teva frase d'administrador: has de veure la llista, buida.
+- [ ] **2. Pujar receptes:** al mòbil, «Opcions» → «Receptes d'aquest dispositiu». Marca les bones i
+      puja-les. Les de prova no han de sortir a la llista general. Obre'n un parell: ingredients,
+      unitats i foto han de ser els de sempre.
+- [ ] **3. L'altre dispositiu:** entra a l'ordinador amb la mateixa frase. Hi has de veure les
+      receptes amb les fotos.
+- [ ] **4. Crear usuaris:** «Opcions» → «Usuaris». Crea un editor i un autor de prova i apunta't els
+      codis.
+- [ ] **5. Autor:** surt en un dispositiu i entra amb el codi de l'autor. Pot crear una recepta i
+      editar-la, però a les teves no hi ha d'haver «Edita», i enlloc «Esborra».
+- [ ] **6. Editor:** el mateix amb el codi de l'editor. Pot editar les teves, però no esborrar-les.
+- [ ] **7. Sincronitzar:** canvia un títol a l'ordinador. Al mòbil, toca «Sincronitza»: ha de sortir
+      el títol nou.
+- [ ] **8. Dues persones alhora:** obre la mateixa recepta per editar als dos dispositius. Desa'n una
+      i després l'altra: la segona ha d'avisar i no s'ha de desar.
+- [ ] **9. Sense internet:** posa el mòbil en mode avió, tanca l'app i torna-la a obrir. Has de poder
+      veure receptes i fotos. En desar-ne una, ha de dir que no hi ha connexió i conservar el text.
+- [ ] **10. Còpia de seguretat:** a l'ordinador, «Opcions» → «Còpia de seguretat» → «Baixa la còpia».
+      Copia el fitxer a OneDrive.
+- [ ] **11. Recuperar:** esborra una recepta de prova amb foto. A «Còpia de seguretat», tria el
+      fitxer: l'esborrada ha de sortir marcada. Recupera-la i comprova que torna amb la foto.
+- [ ] **12. Treure l'accés:** treu l'accés a l'usuari de prova. Al seu dispositiu, en sincronitzar,
+      ha de tornar a demanar el codi.

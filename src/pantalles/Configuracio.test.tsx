@@ -2,15 +2,16 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from '../App'
 import type { Repositori } from '../dades/repositori'
-import { creaRepositoriIndexedDB } from '../dades/repositoriIndexedDB'
+import { creaReceptesLocals } from '../dades/receptesLocals'
 import { adreces, navega } from '../navegacio'
+import { creaNuvol } from '../test/nuvol'
 
 let repositori: Repositori
 let receptaId: string
 
 beforeEach(async () => {
   act(() => navega(adreces.llista, { descartaCanvis: true }))
-  repositori = creaRepositoriIndexedDB(crypto.randomUUID())
+  repositori = await creaNuvol().administrador()
   const recepta = await repositori.creaRecepta({
     titol: 'Escudella',
     categoriaId: 'sopa',
@@ -20,8 +21,9 @@ beforeEach(async () => {
     passos: [],
   })
   receptaId = recepta.id
-  render(<App repositori={repositori} />)
-  fireEvent.click(await screen.findByRole('link', { name: 'Configuració' }))
+  render(<App repositori={repositori} llegeixLocals={creaReceptesLocals(crypto.randomUUID())} />)
+  fireEvent.click(await screen.findByRole('link', { name: 'Opcions' }))
+  fireEvent.click(await screen.findByRole('link', { name: /Configuració/ }))
   await screen.findByRole('heading', { name: 'Configuració' })
 })
 

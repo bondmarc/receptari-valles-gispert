@@ -68,4 +68,8 @@ export interface Recepta extends DadesRecepta {
   /** Dates en format ISO 8601. */
   creadaEl: string
   modificadaEl: string
+  /** Usuari que la va crear. Les receptes d'abans de la fase 5 no porten aquest camp ni el següent. */
+  autorId?: string
+  /** Versió del receptari compartit en què es va canviar per última vegada. */
+  versio?: number
 }

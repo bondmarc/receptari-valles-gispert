@@ -6,24 +6,33 @@ import { useEffect, useSyncExternalStore } from 'react'
  * pendent fins que l'usuari confirma que els vol perdre.
  */
 
+/** Pantalles a què s'arriba des d'«Opcions», i la mateixa «Opcions». */
+const PANTALLES_OPCIONS = ['opcions', 'configuracio', 'usuaris', 'copia', 'dispositiu'] as const
+type PantallaOpcions = (typeof PANTALLES_OPCIONS)[number]
+
 export type Ruta =
   | { pantalla: 'llista' }
   | { pantalla: 'nova' }
-  | { pantalla: 'configuracio' }
+  | { pantalla: PantallaOpcions }
   | { pantalla: 'fitxa'; id: string }
   | { pantalla: 'edita'; id: string }
 
 export const adreces = {
   llista: '#/',
   nova: '#/nova',
+  opcions: '#/opcions',
   configuracio: '#/configuracio',
+  usuaris: '#/usuaris',
+  copia: '#/copia',
+  dispositiu: '#/dispositiu',
   fitxa: (id: string) => `#/recepta/${id}`,
   edita: (id: string) => `#/recepta/${id}/edita`,
 }
 
 export function llegeixRuta(hash: string): Ruta {
   if (hash === adreces.nova) return { pantalla: 'nova' }
-  if (hash === adreces.configuracio) return { pantalla: 'configuracio' }
+  const opcio = PANTALLES_OPCIONS.find((pantalla) => hash === adreces[pantalla])
+  if (opcio) return { pantalla: opcio }
   const trobada = /^#\/recepta\/([^/]+)(\/edita)?$/.exec(hash)
   if (trobada) return { pantalla: trobada[2] ? 'edita' : 'fitxa', id: trobada[1] }
   return { pantalla: 'llista' }
