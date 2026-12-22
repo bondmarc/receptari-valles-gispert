@@ -119,30 +119,33 @@ suposat que també funcionen a l'ordinador.»
   només en un navegador automatitzat (Chromium), no en un ordinador real.
 - **Tauleta (prova 11): sense confirmar.** L'usuari només ha esmentat el mòbil.
 
-## Fase 4 – Cerca i recàlcul per persones (pendent)
+## Fase 4 – Cerca i recàlcul per persones (validada per l'usuari el 2026-12-22)
 
 Fes-les al mòbil quan la fase 4 estigui publicada, i repeteix almenys la 2 i la 5 a l'ordinador. Si a
 la llista no surt la casella de cerca, espera uns segons amb internet; si no apareix, tanca l'app del
 tot i torna-la a obrir.
 
-- [ ] **1. Les receptes hi són:** obre dues o tres receptes que ja tenies. Han de sortir senceres, amb
+- [x] **1. Les receptes hi són:** obre dues o tres receptes que ja tenies. Han de sortir senceres, amb
       les mateixes quantitats i fotos.
-- [ ] **2. Cercar:** a la casella de cerca, escriu un ingredient que tinguis en alguna recepta, sense
+- [x] **2. Cercar:** a la casella de cerca, escriu un ingredient que tinguis en alguna recepta, sense
       accents i en majúscules (per exemple «BACALLA»). Han de sortir totes les que en porten. Prova-ho
       també amb una paraula d'un títol.
-- [ ] **3. Categories:** toca «Treu els filtres». Marca una categoria: només n'han de sortir les
+- [x] **3. Categories:** toca «Treu els filtres». Marca una categoria: només n'han de sortir les
       receptes. Marca'n una segona: han de sortir les de totes dues. Escriu ara un ingredient: només
       han de quedar les d'aquestes categories que en porten.
-- [ ] **4. Tornar a la llista:** amb una cerca feta, obre una recepta i toca «Totes les receptes». La
+- [x] **4. Tornar a la llista:** amb una cerca feta, obre una recepta i toca «Totes les receptes». La
       cerca hi ha de continuar sent. «Treu els filtres» les ha de tornar a ensenyar totes.
-- [ ] **5. Recalcular:** crea una recepta per a 4 persones amb Farina 500 g, Llet 250 ml, Ous 3 (sense
+- [x] **5. Recalcular:** crea una recepta per a 4 persones amb Farina 500 g, Llet 250 ml, Ous 3 (sense
       unitat) i Sal «Sense quantitat». A la fitxa, toca + fins a 12: hi ha de dir 1,5 kg, 750 ml i 9.
       Toca − fins a 2: 250 g, 130 ml i 1,5. La sal no ha de canviar mai.
-- [ ] **6. Límits:** toca − fins a 1 persona i + fins a 20. El botó s'ha de desactivar a cada extrem.
-- [ ] **7. No es desa:** amb les quantitats recalculades, toca «Torna a 4»: han de sortir les
+- [x] **6. Límits:** toca − fins a 1 persona i + fins a 20. El botó s'ha de desactivar a cada extrem.
+- [x] **7. No es desa:** amb les quantitats recalculades, toca «Torna a 4»: han de sortir les
       originals. Recalcula un altre cop, surt de la recepta i torna-hi a entrar: també.
-- [ ] **8. Arrodoniment en una recepta teva:** recalcula una recepta que coneguis bé i jutja si les
+- [x] **8. Arrodoniment en una recepta teva:** recalcula una recepta que coneguis bé i jutja si les
       quantitats són raonables, sobretot les petites (llevat, sal, gelatina).
-- [ ] **9. Comoditat al mòbil:** els botons de categoria i −/+ es toquen bé, i la tecla de cerca del
+- [x] **9. Comoditat al mòbil:** els botons de categoria i −/+ es toquen bé, i la tecla de cerca del
       teclat l'amaga i deixa veure els resultats.
-- [ ] **10. Tauleta:** mira la llista i una fitxa recalculada en vertical i en horitzontal.
+- [x] **10. Tauleta:** mira la llista i una fitxa recalculada en vertical i en horitzontal.
+
+Resultat (2026-12-22, segons l'usuari): «he provat els 10 punts i tot bé». No ha detallat amb quins
+dispositius ho ha provat.
