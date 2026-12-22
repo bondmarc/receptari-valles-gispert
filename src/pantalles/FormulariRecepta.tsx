@@ -15,7 +15,7 @@ import {
   type FilaIngredient,
   type Formulari,
 } from '../domini/formulari'
-import { MIDA_MINIATURA, MIDA_PAS, MIDA_PLAT, redueix, type Mida } from '../domini/imatges'
+import { MIDA_MINIATURA, MIDA_PLAT, redueix } from '../domini/imatges'
 import { useAvisCanvis } from '../navegacio'
 
 const PERSONES = Array.from(
@@ -47,7 +47,7 @@ export function FormulariRecepta({
 
   // Les fotos noves només són a la memòria fins que es desa la recepta.
   const fotosNoves = useRef(new Map<string, Blob>())
-  const [fotosEnPreparacio, setFotosEnPreparacio] = useState(0)
+  const [preparantFoto, setPreparantFoto] = useState(false)
   const obteFotoFormulari = useCallback<ObteFoto>(
     async (id) => fotosNoves.current.get(id) ?? obteFoto(id),
     [obteFoto],
@@ -69,24 +69,21 @@ export function FormulariRecepta({
       ingredients: f.ingredients.map((fila) => (fila.id === id ? { ...fila, ...canvis } : fila)),
     }))
 
-  /** Redueix la foto a cada mida i retorna els identificadors de les còpies. */
-  async function preparaFoto(fitxer: File, mides: Mida[]): Promise<string[]> {
-    setFotosEnPreparacio((n) => n + 1)
-    try {
-      const imatges = await redueix(fitxer, mides)
-      return imatges.map((imatge) => {
-        const id = crypto.randomUUID()
-        fotosNoves.current.set(id, imatge)
-        return id
-      })
-    } finally {
-      setFotosEnPreparacio((n) => n - 1)
-    }
-  }
-
+  /** Redueix la foto a les dues mides i la posa al formulari. */
   async function triaFotoPlat(fitxer: File) {
-    const [id, miniaturaId] = await preparaFoto(fitxer, [MIDA_PLAT, MIDA_MINIATURA])
-    canvia({ foto: { id, miniaturaId } })
+    setPreparantFoto(true)
+    try {
+      const [id, miniaturaId] = (await redueix(fitxer, [MIDA_PLAT, MIDA_MINIATURA])).map(
+        (imatge) => {
+          const idImatge = crypto.randomUUID()
+          fotosNoves.current.set(idImatge, imatge)
+          return idImatge
+        },
+      )
+      canvia({ foto: { id, miniaturaId } })
+    } finally {
+      setPreparantFoto(false)
+    }
   }
 
   const canviaPas = (id: string, canvis: Partial<Pas>) =>
@@ -94,11 +91,6 @@ export function FormulariRecepta({
       ...f,
       passos: f.passos.map((pas) => (pas.id === id ? { ...pas, ...canvis } : pas)),
     }))
-
-  async function triaFotoPas(idPas: string, fitxer: File) {
-    const [fotoId] = await preparaFoto(fitxer, [MIDA_PAS])
-    canviaPas(idPas, { fotoId })
-  }
 
   async function desa() {
     const { dades, errors: nousErrors } = validaFormulari(formulari)
@@ -368,13 +360,6 @@ export function FormulariRecepta({
                     ✕
                   </button>
                 </div>
-                <CampFoto
-                  de={`del pas ${numero}`}
-                  fotoId={pas.fotoId}
-                  obteFoto={obteFotoFormulari}
-                  onTria={(fitxer) => triaFotoPas(pas.id, fitxer)}
-                  onTreu={() => canviaPas(pas.id, { fotoId: undefined })}
-                />
               </li>
             )
           })}
@@ -403,11 +388,7 @@ export function FormulariRecepta({
           <button type="button" className="boto" onClick={onCancela}>
             Cancel·la
           </button>
-          <button
-            type="submit"
-            className="boto principal"
-            disabled={desant || fotosEnPreparacio > 0}
-          >
+          <button type="submit" className="boto principal" disabled={desant || preparantFoto}>
             {desant ? 'Desant…' : 'Desa la recepta'}
           </button>
         </div>

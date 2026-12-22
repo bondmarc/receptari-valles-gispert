@@ -149,3 +149,15 @@ tot i torna-la a obrir.
 
 Resultat (2026-12-22, segons l'usuari): «he provat els 10 punts i tot bé». No ha detallat amb quins
 dispositius ho ha provat.
+
+## Canvi de la fase 3 – Sense fotos als passos (pendent de validació)
+
+Fes-les al mòbil quan el canvi estigui publicat.
+
+- [ ] **1. Les receptes hi són:** obre una recepta que tingués fotos als passos. Hi han de ser els
+      textos i la foto del plat, i cap foto als passos. Un pas que només tenia foto ha d'haver
+      desaparegut.
+- [ ] **2. Edició:** toca «Edita». Sota els passos no hi ha d'haver cap botó de foto. Canvia el text
+      d'un pas i desa.
+- [ ] **3. Foto del plat:** canvia la foto del plat i desa. S'ha de veure la nova a la fitxa i a la
+      llista.

@@ -2,7 +2,7 @@ import { useRef, useState, type ChangeEvent } from 'react'
 import { Foto, type ObteFoto } from './Foto'
 
 interface Props {
-  /** De què és la foto: «del plat» o «del pas 2». */
+  /** De què és la foto: «del plat». */
   de: string
   fotoId: string | undefined
   obteFoto: ObteFoto

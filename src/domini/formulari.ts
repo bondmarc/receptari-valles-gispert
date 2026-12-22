@@ -68,7 +68,7 @@ export function formulariDeRecepta(recepta: DadesRecepta): Formulari {
 
 /**
  * Comprova el formulari i, si tot és correcte, retorna les dades a punt per desar. Les files
- * d'ingredient i els passos que s'han deixat del tot en blanc s'ignoren. Un pas pot tenir només foto.
+ * d'ingredient i els passos que s'han deixat del tot en blanc s'ignoren.
  */
 export function validaFormulari(formulari: Formulari): Validacio {
   const errors: Errors = {}
@@ -104,8 +104,8 @@ export function validaFormulari(formulari: Formulari): Validacio {
   }
 
   const passos = formulari.passos
-    .map(({ id, text, fotoId }) => ({ id, text: text.trim(), ...(fotoId && { fotoId }) }))
-    .filter((pas) => pas.text || pas.fotoId)
+    .map(({ id, text }) => ({ id, text: text.trim() }))
+    .filter((pas) => pas.text)
 
   if (dificultat === null || Object.keys(errors).length > 0) return { errors }
   return {

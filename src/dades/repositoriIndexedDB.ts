@@ -8,15 +8,15 @@ import {
 } from '../domini/configuracio'
 import { mou } from '../domini/formulari'
 import { ErrorDades, type FotosNoves, type Repositori } from './repositori'
-import type { Categoria, DadesRecepta, Recepta, Unitat } from './tipus'
+import type { Categoria, DadesRecepta, Pas, Recepta, Unitat } from './tipus'
 import { CATEGORIES_INICIALS, UNITATS_INICIALS } from './valorsInicials'
 
 /*
  * Versió de l'estructura de la base de dades. 1: fase 1. 2: conversions de g, kg, ml i L.
- * 3: fotos.
+ * 3: fotos. 4: es treuen les fotos dels passos.
  * Un dispositiu que ja ha passat a una versió no pot tornar a obrir l'app amb una d'anterior.
  */
-const VERSIO = 3
+const VERSIO = 4
 
 /** Es guarden els bytes, i no el Blob, perquè alguns Safari han tingut errors desant Blobs. */
 interface FotoDesada {
@@ -59,13 +59,35 @@ function afegeixConversions(unitats: IDBObjectStore) {
   }
 }
 
+/**
+ * Pas de la versió 3 a la 4: esborra les fotos dels passos i els passos que només tenien foto. No
+ * toca res més: ni els textos, ni la foto del plat, ni les dates.
+ */
+function treuFotosDelsPassos(receptes: IDBObjectStore, fotos: IDBObjectStore) {
+  type ReceptaV3 = Omit<Recepta, 'passos'> & { passos: (Pas & { fotoId?: string })[] }
+  const lectura: IDBRequest<ReceptaV3[]> = receptes.getAll()
+  lectura.onsuccess = () => {
+    for (const recepta of lectura.result) {
+      const idsPassos = recepta.passos.flatMap(({ fotoId }) => fotoId ?? [])
+      if (idsPassos.length === 0) continue
+      idsPassos.forEach((id) => fotos.delete(id))
+      const passos = recepta.passos
+        .map(({ id, text }): Pas => ({ id, text }))
+        .filter((pas) => pas.text)
+      receptes.put({ ...recepta, passos })
+    }
+  }
+}
+
 function obreBase(nom: string): Promise<IDBDatabase> {
   const peticio = indexedDB.open(nom, VERSIO)
   peticio.onupgradeneeded = ({ oldVersion }) => {
     const base = peticio.result
-    // Les receptes que ja hi havia no es toquen: simplement, no tenen fotos.
+    const magatzem = (nomMagatzem: string) => peticio.transaction!.objectStore(nomMagatzem)
+    // Les receptes d'abans de la versió 3 no es toquen: simplement, no tenen fotos.
     if (oldVersion < 3) base.createObjectStore('fotos', { keyPath: 'id' })
-    if (oldVersion === 1) afegeixConversions(peticio.transaction!.objectStore('unitats'))
+    if (oldVersion === 1) afegeixConversions(magatzem('unitats'))
+    if (oldVersion === 3) treuFotosDelsPassos(magatzem('receptes'), magatzem('fotos'))
     if (oldVersion > 0) return
 
     base.createObjectStore('receptes', { keyPath: 'id' })
@@ -114,8 +136,7 @@ async function exigeixReferencies(transaccio: IDBTransaction, dades: DadesRecept
 }
 
 /** Identificadors de totes les imatges d'una recepta. */
-const idsFotos = ({ foto, passos }: DadesRecepta): string[] =>
-  [foto?.id, foto?.miniaturaId, ...passos.map((pas) => pas.fotoId)].filter((id) => id !== undefined)
+const idsFotos = ({ foto }: DadesRecepta): string[] => (foto ? [foto.id, foto.miniaturaId] : [])
 
 /** S'ha de fer abans d'obrir la transacció, que es tanca sola si s'espera una altra cosa. */
 function preparaFotos(dades: DadesRecepta, noves: FotosNoves): Promise<FotoDesada[]> {
