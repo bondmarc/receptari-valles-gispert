@@ -123,12 +123,13 @@ Preses per Claude durant la fase 3. L'usuari les pot revisar.
 
 ## Decisions de l'usuari per a la fase 4 (2026-12-21)
 
-| Data       | Decisió                                                                                                                                                          |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-21 | El cercador busca al títol i als ingredients, sense distingir accents ni majúscules.                                                                             |
-| 2026-12-21 | Es poden marcar una o més categories, i el filtre es combina amb el text.                                                                                        |
-| 2026-12-21 | A la fitxa hi ha un selector de persones (−/+). Les quantitats es recalculen al moment, amb conversió g↔kg i ml↔L. La recepta desada no canvia.                  |
-| 2026-12-21 | Arrodoniment: g i ml de 5 en 5 per sota de 100 i de 10 en 10 a partir de 100. La resta d'unitats, de mitja en mitja. Els ingredients sense quantitat no canvien. |
+| Data       | Decisió                                                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-21 | El cercador busca al títol i als ingredients, sense distingir accents ni majúscules.                                                                                           |
+| 2026-12-21 | Es poden marcar una o més categories, i el filtre es combina amb el text.                                                                                                      |
+| 2026-12-21 | A la fitxa hi ha un selector de persones (−/+). Les quantitats es recalculen al moment, amb conversió g↔kg i ml↔L. La recepta desada no canvia.                                |
+| 2026-12-21 | Arrodoniment: g i ml de 5 en 5 per sota de 100 i de 10 en 10 a partir de 100. La resta d'unitats, de mitja en mitja. Els ingredients sense quantitat no canvien.               |
+| 2026-12-22 | Canvi de l'arrodoniment: per sota de 20 g o ml, d'1 en 1 (7,5 g surt 8, no 10). De 5 en 5, l'error arribava al 33 % en llevat, sal o gelatina. La resta de la regla no canvia. |
 
 ## Decisions tècniques de la fase 4 (2026-12-21)
 
@@ -136,7 +137,7 @@ Preses per Claude durant la fase 4. L'usuari les pot revisar.
 
 | Data       | Decisió                                                                                                                  | Motiu                                                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-12-21 | Per sota de 5 g o 5 ml, s'arrodoneix de mig en mig.                                                                      | De 5 en 5, 2 g de llevat quedarien en 0.                                                                                       |
+| 2026-12-21 | Per sota de 5 g o 5 ml, s'arrodoneix de mig en mig.                                                                      | D'1 en 1, l'error encara seria gran en quantitats tan petites (1,5 g sortirien com a 2).                                       |
 | 2026-12-21 | Una quantitat recalculada no baixa mai de 0,5.                                                                           | Un ingredient no pot desaparèixer. Conseqüència: 1 ou per a 6 persones, recalculat per a 1, surt com a 0,5 (l'exacte és 0,17). |
 | 2026-12-21 | Amb les persones originals, les quantitats es veuen tal com es van escriure, sense arrodonir ni convertir.               | La recepta escrita és la referència.                                                                                           |
 | 2026-12-21 | Els kg i els L s'arrodoneixen com els g i els ml que representen (1,234 kg són 1,23 kg).                                 | És la mateixa quantitat, escrita amb una altra unitat.                                                                         |

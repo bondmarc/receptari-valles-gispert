@@ -46,6 +46,9 @@ describe('Recàlcul per persones', () => {
   it.each([
     ['de 5 en 5 per sota de 100', 50, 4, 3, '40 g'], // 37,5
     ['de 5 en 5, la meitat puja', 70, 4, 3, '55 g'], // 52,5
+    ['d’1 en 1 per sota de 20', 10, 4, 3, '8 g'], // 7,5
+    ['19,5 passa a 20', 39, 2, 1, '20 g'],
+    ['de 5 en 5 a partir de 20', 44, 2, 1, '20 g'], // 22
     ['just per sota de 100', 98, 2, 1, '50 g'], // 49
     ['99 passa a 100', 198, 2, 1, '100 g'],
     ['de 10 en 10 a partir de 100', 250, 4, 5, '310 g'], // 312,5
@@ -113,7 +116,7 @@ describe('Recàlcul per persones', () => {
           const [r] = recalcula([ingredient(q, 'g')], de, a, UNITATS)
           const grams = r.quantitat! * (r.unitatId === 'kg' ? 1000 : 1)
           const exacte = (q * a) / de
-          const pas = exacte >= 100 ? 10 : exacte >= 5 ? 5 : 0.5
+          const pas = exacte >= 100 ? 10 : exacte >= 20 ? 5 : exacte >= 5 ? 1 : 0.5
           expect(grams).toBeGreaterThan(0)
           expect(Math.abs(grams - exacte)).toBeLessThanOrEqual(exacte < 0.5 ? 0.5 : pas / 2 + 1e-6)
         }

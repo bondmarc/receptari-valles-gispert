@@ -10,10 +10,11 @@ function aMitges(valor: number): number {
   return Math.max(alMultiple(valor, 0.5), 0.5)
 }
 
-/** Grams o ml: de 10 en 10 a partir de 100 i de 5 en 5 per sota. Per sota de 5, de mig en mig. */
+/** Grams o ml: de 10 en 10 a partir de 100, de 5 en 5 a partir de 20, d'1 en 1 a partir de 5 i de mig en mig per sota. */
 function aGramsFacils(valor: number): number {
   if (valor >= 100) return alMultiple(valor, 10)
-  if (valor >= 5) return alMultiple(valor, 5)
+  if (valor >= 20) return alMultiple(valor, 5)
+  if (valor >= 5) return alMultiple(valor, 1)
   return aMitges(valor)
 }
 
