@@ -1,11 +1,11 @@
-import type { Categoria, DadesCategoria, DadesUnitat, Recepta, Unitat } from '../dades/tipus'
+import type { Categoria, DadesCategoria, DadesUnitat, Recepta, Unitat } from '../dades/tipus.js'
 
 /** Resultat de comprovar un nom: les dades netes, o el missatge per a l'usuari. */
 export type Comprovacio<T> = { dades: T; error?: never } | { dades?: never; error: string }
 
 const neteja = (text: string) => text.normalize('NFC').trim().replace(/\s+/g, ' ')
 /** Per comparar noms sense distingir majúscules de minúscules. */
-const clau = (text: string) => neteja(text).toLocaleLowerCase('ca')
+export const clau = (text: string) => neteja(text).toLocaleLowerCase('ca')
 
 /** `altres` són les categories amb què es compara, sense la que s'està canviant. */
 export function comprovaCategoria(

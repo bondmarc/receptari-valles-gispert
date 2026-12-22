@@ -1,8 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { ErrorDades, type Repositori } from './repositori'
-import { creaRepositoriIndexedDB } from './repositoriIndexedDB'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { CLAU, creaNuvol, jpeg, textJpeg, type Dispositiu } from '../test/nuvol'
+import { ErrorDades } from './repositori'
 import type { DadesRecepta } from './tipus'
-import { CATEGORIES_INICIALS, UNITATS_INICIALS } from './valorsInicials'
 
 const TRUITA: DadesRecepta = {
   titol: 'Truita',
@@ -19,18 +18,18 @@ const TRUITA: DadesRecepta = {
   ],
 }
 
-let nomBase: string
-let repositori: Repositori
+let nuvol: ReturnType<typeof creaNuvol>
+let repositori: Dispositiu
 
-beforeEach(() => {
-  nomBase = crypto.randomUUID()
-  repositori = creaRepositoriIndexedDB(nomBase)
+beforeEach(async () => {
+  nuvol = creaNuvol()
+  repositori = await nuvol.administrador()
 })
 
-describe('Magatzem de receptes al dispositiu', () => {
+describe('Receptes compartides', () => {
   it('desa una recepta i la conserva en tornar a obrir la base de dades', async () => {
     const creada = await repositori.creaRecepta(TRUITA)
-    const reoberta = creaRepositoriIndexedDB(nomBase)
+    const reoberta = nuvol.dispositiu(repositori.nomBase)
     expect(await reoberta.obteRecepta(creada.id)).toEqual(creada)
     expect(creada).toMatchObject(TRUITA)
   })
@@ -55,7 +54,9 @@ describe('Magatzem de receptes al dispositiu', () => {
   })
 
   it('no deixa actualitzar una recepta que ja no existeix', async () => {
-    await expect(repositori.actualitzaRecepta('cap', TRUITA)).rejects.toThrow('ja no existeix')
+    await expect(repositori.actualitzaRecepta('cap', TRUITA)).rejects.toThrow(
+      'ha esborrat aquesta recepta',
+    )
     expect(await repositori.llistaReceptes()).toEqual([])
   })
 
@@ -132,7 +133,7 @@ describe('Configuració de categories', () => {
     await repositori.mouCategoria('peix', -1)
     await repositori.mouCategoria('peix', -1)
     await repositori.mouCategoria('carn', 1)
-    repositori = creaRepositoriIndexedDB(nomBase)
+    repositori = nuvol.dispositiu(repositori.nomBase)
     expect((await nomsCategories()).slice(0, 3)).toEqual(['Peix', 'Sopa', 'Carn'])
     expect(await nomsCategories()).toHaveLength(8)
   })
@@ -208,8 +209,7 @@ describe("Configuració d'unitats", () => {
   })
 })
 
-const jpeg = (text: string) => new Blob([text], { type: 'image/jpeg' })
-const textFoto = async (id: string) => (await repositori.obteFoto(id))?.text()
+const textFoto = async (id: string) => textJpeg(await repositori.obteFoto(id))
 
 /** Truita amb foto del plat, més la miniatura. */
 const AMB_FOTOS: DadesRecepta = {
@@ -221,10 +221,10 @@ const FOTOS = new Map([
   ['f-mini', jpeg('mini')],
 ])
 
-/** Totes les fotos que ocupen espai al dispositiu, es facin servir o no. */
+/** Totes les fotos que ocupen espai al servidor i al dispositiu, es facin servir o no. */
 async function fotosDesades(): Promise<IDBValidKey[]> {
-  return new Promise((resol, rebutja) => {
-    const obertura = indexedDB.open(nomBase)
+  const alDispositiu = await new Promise<IDBValidKey[]>((resol, rebutja) => {
+    const obertura = indexedDB.open(repositori.nomBase)
     obertura.onerror = () => rebutja(obertura.error)
     obertura.onsuccess = () => {
       const base = obertura.result
@@ -235,17 +235,20 @@ async function fotosDesades(): Promise<IDBValidKey[]> {
       }
     }
   })
+  const alServidor = [...nuvol.fotos.keys()].map((cami) => /([^/]+)\.jpg$/.exec(cami)![1]).sort()
+  expect(alServidor).toEqual(alDispositiu)
+  return alDispositiu
 }
 
 describe('Fotos', () => {
   it('desa les fotos amb la recepta i les conserva en tornar a obrir la base de dades', async () => {
     const { id } = await repositori.creaRecepta(AMB_FOTOS, FOTOS)
-    repositori = creaRepositoriIndexedDB(nomBase)
+    repositori = nuvol.dispositiu(repositori.nomBase)
     expect(await repositori.obteRecepta(id)).toMatchObject(AMB_FOTOS)
     expect(await textFoto('f-plat')).toBe('plat')
     expect(await textFoto('f-mini')).toBe('mini')
     expect((await repositori.obteFoto('f-plat'))?.type).toBe('image/jpeg')
-    expect(await repositori.obteFoto('cap')).toBeUndefined()
+    await expect(repositori.obteFoto('cap')).rejects.toThrow('ja no existeix')
   })
 
   it('no desa les fotos noves que la recepta ja no fa servir', async () => {
@@ -285,97 +288,153 @@ describe('Fotos', () => {
     const recepta = await repositori.creaRecepta(TRUITA)
     await expect(
       repositori.actualitzaRecepta(recepta.id, AMB_FOTOS, new Map([['f-plat', jpeg('plat')]])),
-    ).rejects.toThrow('Alguna foto')
+    ).rejects.toThrow('Falta la foto')
     expect(await repositori.llistaReceptes()).toEqual([recepta])
     expect(await fotosDesades()).toEqual([])
   })
 })
 
-describe('Pas de versions anteriors', () => {
-  const recepta = { ...TRUITA, id: 'r1', creadaEl: '2026-12-01', modificadaEl: '2026-12-02' }
-  const pa = { id: 'pa', nom: 'Pa', ordre: 9 }
+describe('Sincronització entre dispositius', () => {
+  it('un altre dispositiu rep les receptes noves, les canviades i les esborrades', async () => {
+    const { repositori: marta } = await nuvol.usuari(repositori, 'Marta', 'editor')
+    const una = await repositori.creaRecepta(AMB_FOTOS, FOTOS)
+    const altra = await repositori.creaRecepta(TRUITA)
+    await marta.sincronitza()
+    expect(await marta.llistaReceptes()).toHaveLength(2)
+    expect(await textJpeg(await marta.obteFoto('f-plat'))).toBe('plat')
 
-  /** Crea la base de dades tal com la deixava cada fase: la 1, sense conversions; la 3, amb fotos. */
-  function creaBaseAntiga(
-    versio: 1 | 2 | 3,
-    receptes: object[] = [recepta],
-    fotos: string[] = [],
-  ): Promise<void> {
-    return new Promise((resol, rebutja) => {
-      const peticio = indexedDB.open(nomBase, versio)
-      peticio.onupgradeneeded = () => {
-        const base = peticio.result
-        const magatzem = base.createObjectStore('receptes', { keyPath: 'id' })
-        receptes.forEach((r) => magatzem.add(r))
-        if (versio === 3) {
-          const magatzemFotos = base.createObjectStore('fotos', { keyPath: 'id' })
-          fotos.forEach((id) =>
-            magatzemFotos.add({
-              id,
-              tipus: 'image/jpeg',
-              bytes: new TextEncoder().encode(id).buffer,
-            }),
-          )
-        }
-        const categories = base.createObjectStore('categories', { keyPath: 'id' })
-        ;[...CATEGORIES_INICIALS, pa].forEach((c) => categories.add(c))
-        const unitats = base.createObjectStore('unitats', { keyPath: 'id' })
-        UNITATS_INICIALS.forEach(({ conversio, ...unitat }) =>
-          unitats.add(versio >= 2 && conversio ? { ...unitat, conversio } : unitat),
-        )
-      }
-      peticio.onsuccess = () => {
-        peticio.result.close()
-        resol()
-      }
-      peticio.onerror = () => rebutja(peticio.error)
+    await repositori.actualitzaRecepta(altra.id, { ...TRUITA, titol: 'Truita de patates' })
+    await repositori.esborraRecepta(una.id)
+    await marta.sincronitza()
+    expect((await marta.llistaReceptes()).map((r) => r.titol)).toEqual(['Truita de patates'])
+  })
+
+  it('només baixa el que ha canviat', async () => {
+    const { repositori: marta } = await nuvol.usuari(repositori, 'Marta', 'editor')
+    await repositori.creaRecepta(TRUITA)
+    await marta.sincronitza()
+    const segona = await repositori.creaRecepta({ ...TRUITA, titol: 'Paella' })
+    const rebudes: string[][] = []
+    const espia = nuvol.dispositiu(marta.nomBase, async (adreca, opcions) => {
+      const resposta = await nuvol.envia(adreca, opcions)
+      const { canvis } = await resposta.clone().json()
+      rebudes.push(canvis.receptes.map((r: { id: string }) => r.id))
+      return resposta
     })
-  }
+    await espia.sincronitza()
+    await espia.sincronitza()
+    expect(rebudes).toEqual([[segona.id], []])
+    expect(await espia.llistaReceptes()).toHaveLength(2)
+  })
 
-  it.each([1, 2] as const)(
-    'des de la fase %d, conserva receptes i configuració i ja admet fotos',
-    async (versio) => {
-      await creaBaseAntiga(versio)
-      expect(await repositori.llistaReceptes()).toEqual([recepta])
-      expect(await repositori.llistaCategories()).toEqual([...CATEGORIES_INICIALS, pa])
-      expect(await repositori.llistaUnitats()).toEqual(UNITATS_INICIALS)
-
-      await repositori.actualitzaRecepta('r1', AMB_FOTOS, FOTOS)
-      expect(await textFoto('f-plat')).toBe('plat')
-      expect((await repositori.obteRecepta('r1'))?.creadaEl).toBe('2026-12-01')
-    },
-  )
-
-  it('des de la fase 3, treu les fotos dels passos i conserva la resta', async () => {
-    const foto = { id: 'f-plat', miniaturaId: 'f-mini' }
-    const ambFotos = {
-      ...recepta,
-      foto,
-      passos: [
-        { id: 'p1', text: 'Batre', fotoId: 'f-1' },
-        { id: 'p2', text: '', fotoId: 'f-2' },
-        { id: 'p3', text: 'Coure' },
-      ],
-    }
-    const nomesFotos = { ...recepta, id: 'r2', passos: [{ id: 'p4', text: '', fotoId: 'f-3' }] }
-    const sense = { ...recepta, id: 'r3' }
-    await creaBaseAntiga(
-      3,
-      [ambFotos, nomesFotos, sense],
-      ['f-plat', 'f-mini', 'f-1', 'f-2', 'f-3'],
+  it('sense connexió es poden consultar les receptes i les fotos, però no desar', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const { repositori: marta } = await nuvol.usuari(repositori, 'Marta', 'editor')
+    const { id } = await repositori.creaRecepta(AMB_FOTOS, FOTOS)
+    await marta.sincronitza()
+    await vi.waitFor(() => expect(marta.situacio().fotosPendents).toBe(0))
+    await vi.waitFor(async () =>
+      expect(nuvol.xarxa.peticions.filter((p) => p.includes('foto'))).toHaveLength(2),
     )
 
-    expect(await repositori.obteRecepta('r1')).toEqual({
-      ...recepta,
-      foto,
-      passos: [
-        { id: 'p1', text: 'Batre' },
-        { id: 'p3', text: 'Coure' },
-      ],
+    nuvol.xarxa.connectada = false
+    const reoberta = nuvol.dispositiu(marta.nomBase)
+    await reoberta.sincronitza()
+    expect(reoberta.situacio()).toMatchObject({ jo: { nom: 'Marta' }, sincronitzant: false })
+    expect(reoberta.situacio().avis).toMatch(/No hi ha connexió/)
+    expect(await reoberta.obteRecepta(id)).toMatchObject(AMB_FOTOS)
+    expect(await textJpeg(await reoberta.obteFoto('f-plat'))).toBe('plat')
+    await expect(reoberta.actualitzaRecepta(id, TRUITA)).rejects.toThrow('No hi ha connexió')
+    expect(await reoberta.obteRecepta(id)).toMatchObject(AMB_FOTOS)
+
+    nuvol.xarxa.connectada = true
+    await reoberta.sincronitza()
+    expect(reoberta.situacio().avis).toBeNull()
+    vi.restoreAllMocks()
+  })
+
+  it('si dues persones editen la mateixa recepta, la segona no trepitja la primera', async () => {
+    const { repositori: marta } = await nuvol.usuari(repositori, 'Marta', 'editor')
+    const { id, versio } = await repositori.creaRecepta(TRUITA)
+    await marta.sincronitza()
+    await marta.actualitzaRecepta(id, { ...TRUITA, titol: 'De la Marta' })
+    await repositori.sincronitza()
+    // S'havia obert per editar abans de sincronitzar.
+    await expect(
+      repositori.actualitzaRecepta(id, { ...TRUITA, titol: 'Meva' }, undefined, versio),
+    ).rejects.toThrow('algú altre ha canviat')
+    expect((await repositori.obteRecepta(id))?.titol).toBe('De la Marta')
+  })
+
+  it('si es perd la resposta i es torna a desar, la recepta no es duplica', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    let talla = true
+    const inestable = nuvol.dispositiu(repositori.nomBase, async (adreca, opcions) => {
+      const resposta = await nuvol.envia(adreca, opcions)
+      if (talla && adreca.includes('desaReceptes')) throw new TypeError('Failed to fetch')
+      return resposta
     })
-    expect(await repositori.obteRecepta('r2')).toEqual({ ...nomesFotos, passos: [] })
-    expect(await repositori.obteRecepta('r3')).toEqual(sense)
-    expect(await fotosDesades()).toEqual(['f-mini', 'f-plat'])
-    expect(await textFoto('f-plat')).toBe('f-plat')
+    await expect(inestable.creaRecepta(AMB_FOTOS, FOTOS, 'r')).rejects.toThrow('No hi ha connexió')
+    talla = false
+    expect((await inestable.creaRecepta(AMB_FOTOS, FOTOS, 'r')).id).toBe('r')
+    expect(await inestable.llistaReceptes()).toHaveLength(1)
+    expect(nuvol.fotos.size).toBe(2)
+    vi.restoreAllMocks()
+  })
+
+  it('una resposta que arriba tard no fa tornar enrere la còpia', async () => {
+    let deixaAnar = () => {}
+    const espera = new Promise<void>((resol) => (deixaAnar = resol))
+    const lent = nuvol.dispositiu(repositori.nomBase, async (adreca, opcions) => {
+      const resposta = await nuvol.envia(adreca, opcions)
+      if (adreca.includes('sincronitza')) await espera
+      return resposta
+    })
+    const sincronitzant = lent.sincronitza()
+    await vi.waitFor(() => expect(nuvol.xarxa.peticions.at(-1)).toMatch(/sincronitza/))
+    await lent.creaRecepta(TRUITA)
+    deixaAnar()
+    await sincronitzant
+    expect(await lent.llistaReceptes()).toHaveLength(1)
+  })
+})
+
+describe("Codis d'accés", () => {
+  it('no deixa entrar amb un codi inventat', async () => {
+    const nou = nuvol.dispositiu()
+    await expect(nou.entra('abcd-efgh-jkmn-pqrs')).rejects.toThrow('no és vàlid')
+    await expect(nou.entra('  ')).rejects.toThrow("Escriu el teu codi d'accés")
+    expect(nou.situacio().jo).toBeNull()
+    expect(await nou.llistaReceptes()).toEqual([])
+  })
+
+  it('accepta el codi en majúscules, sense guions i amb espais', async () => {
+    const codi = await repositori.creaUsuari({ nom: 'Marta', rol: 'autor' })
+    const nou = nuvol.dispositiu()
+    await nou.entra(` ${codi.toUpperCase().replaceAll('-', ' ')} `)
+    expect(nou.situacio().jo).toMatchObject({ nom: 'Marta', rol: 'autor' })
+  })
+
+  it("en treure-li l'accés, deixa de veure les receptes i no pot desar", async () => {
+    const { repositori: marta } = await nuvol.usuari(repositori, 'Marta', 'editor')
+    const { id } = marta.situacio().jo!
+    await repositori.anullaCodi(id)
+    await expect(marta.creaRecepta(TRUITA)).rejects.toThrow('no és vàlid')
+    await marta.sincronitza()
+    expect(marta.situacio().jo).toBeNull()
+    expect(marta.situacio().avis).toMatch(/ja no és vàlid/)
+
+    const codi = await repositori.renovaCodi(id)
+    await marta.entra(codi)
+    expect(marta.situacio()).toMatchObject({ jo: { nom: 'Marta', actiu: true }, avis: null })
+  })
+
+  it('en sortir, esborra les dades del dispositiu i no les del servidor', async () => {
+    await repositori.creaRecepta(AMB_FOTOS, FOTOS)
+    await repositori.surt()
+    expect(repositori.situacio().jo).toBeNull()
+    expect(await repositori.llistaReceptes()).toEqual([])
+    await repositori.entra(CLAU)
+    expect(await repositori.llistaReceptes()).toHaveLength(1)
   })
 })

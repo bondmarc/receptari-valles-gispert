@@ -1,10 +1,12 @@
 import { useCallback } from 'react'
 import { EstatCarrega } from '../components/EstatCarrega'
+import { EstatSincronia } from '../components/EstatSincronia'
 import { Foto } from '../components/Foto'
 import type { Repositori } from '../dades/repositori'
+import { avisCopia } from '../domini/copia'
 import { FILTRE_BUIT, filtraReceptes, type Filtre } from '../domini/cerca'
 import { adreces } from '../navegacio'
-import { useCarrega } from '../useCarrega'
+import { useCarrega, useSituacio } from '../useCarrega'
 
 interface Props {
   repositori: Repositori
@@ -13,17 +15,20 @@ interface Props {
 }
 
 export function Llista({ repositori, filtre, onFiltre }: Props) {
+  const { jo, copiaEl, revisio } = useSituacio(repositori)
   const carrega = useCarrega(
     useCallback(
       () => Promise.all([repositori.llistaReceptes(), repositori.llistaCategories()]),
       [repositori],
     ),
+    revisio,
   )
   if (carrega.estat !== 'llest') return <EstatCarrega estat={carrega.estat} />
   const [receptes, categories] = carrega.dades
   // Una categoria marcada es pot haver esborrat a Configuració.
   const marcades = filtre.categories.filter((id) => categories.some((c) => c.id === id))
   const trobades = filtraReceptes(receptes, { ...filtre, categories: marcades })
+  const recordatori = jo?.rol === 'administrador' && avisCopia(copiaEl, receptes.length)
   const filtrant = filtre.text.trim() !== '' || marcades.length > 0
 
   const canviaCategoria = (id: string) =>
@@ -37,14 +42,20 @@ export function Llista({ repositori, filtre, onFiltre }: Props) {
       <div className="capcalera-pantalla">
         <h2>Receptes</h2>
         <div className="accions">
-          <a className="boto" href={adreces.configuracio}>
-            Configuració
+          <a className="boto" href={adreces.opcions}>
+            Opcions
           </a>
           <a className="boto principal" href={adreces.nova}>
             Nova recepta
           </a>
         </div>
       </div>
+      <EstatSincronia repositori={repositori} />
+      {recordatori && (
+        <p className="recordatori">
+          {recordatori} <a href={adreces.copia}>Fes-ne una ara</a>
+        </p>
+      )}
       {receptes.length > 0 && (
         <form
           role="search"
@@ -123,10 +134,6 @@ export function Llista({ repositori, filtre, onFiltre }: Props) {
           ))}
         </ul>
       )}
-      <p className="nota">
-        De moment, les receptes i les fotos es guarden només en aquest dispositiu. Si esborres les
-        dades del navegador, es perden.
-      </p>
     </>
   )
 }

@@ -95,14 +95,8 @@ main h3 {
   font-size: 1.25rem;
 }
 
-.detall,
-.nota {
+.detall {
   color: var(--color-text-suau);
-}
-
-.nota {
-  margin-top: 2rem;
-  font-size: 0.875rem;
 }
 
 .avis {
@@ -708,4 +702,144 @@ input[type='checkbox'] {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: 3rem;
   }
+}
+
+/* Receptari compartit (fase 5) */
+
+.estret {
+  display: grid;
+  gap: 1rem;
+  max-width: 28rem;
+}
+
+.sincronia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-block: 0.75rem 1rem;
+}
+
+.sincronia > div {
+  flex: 1 1 14rem;
+}
+
+.recordatori,
+.fet,
+.codi-nou {
+  margin-block: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-targeta);
+  border: 1px solid var(--color-vora);
+  border-left: 0.25rem solid var(--color-principal);
+  border-radius: var(--radi);
+}
+
+.codi-nou {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.codi-nou code {
+  font-size: 1.25rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.opcions {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1.25rem;
+}
+
+.opcions a {
+  display: grid;
+  padding: 0.875rem 1rem;
+  color: inherit;
+  text-decoration: none;
+  background: var(--color-targeta);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi);
+}
+
+.opcions a:hover {
+  border-color: var(--color-principal);
+}
+
+.usuari {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 0.75rem;
+}
+
+.usuari .nom {
+  flex: 1 1 10rem;
+  overflow-wrap: anywhere;
+}
+
+.usuari .detall,
+.tria-rol .detall,
+.tria-receptes .detall {
+  display: block;
+}
+
+.usuari .accions {
+  margin: 0;
+}
+
+.usuari-nou {
+  margin-top: 1.5rem;
+}
+
+main h2 + p {
+  margin-top: 0.5rem;
+}
+
+.tria-rol legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.tria-rol label,
+.tria-receptes label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-block: 0.625rem;
+}
+
+.tria-rol input,
+.tria-receptes input {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--color-principal);
+}
+
+.tria-receptes {
+  margin-top: 1rem;
+}
+
+.tria-receptes ul {
+  margin-block: 0.75rem;
+}
+
+.tria-receptes li + li {
+  border-top: 1px solid var(--color-vora);
+}
+
+.tria-receptes label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.configuracio > section > .boto {
+  margin-block: 0.75rem;
 }

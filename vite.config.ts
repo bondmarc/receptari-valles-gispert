@@ -2,11 +2,13 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { servidorLocal } from './servidor/servidorLocal.js'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
+    servidorLocal(),
     VitePWA({
       // El service worker s'actualitza sol quan hi ha una versió nova.
       registerType: 'autoUpdate',

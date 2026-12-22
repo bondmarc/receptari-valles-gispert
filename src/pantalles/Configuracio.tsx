@@ -1,13 +1,14 @@
 import { useCallback, useId, useState } from 'react'
 import { Confirmacio } from '../components/Confirmacio'
 import { EstatCarrega } from '../components/EstatCarrega'
-import { ErrorDades, type Repositori } from '../dades/repositori'
+import type { Repositori } from '../dades/repositori'
 import type { DadesUnitat, Unitat } from '../dades/tipus'
+import { missatgeDe } from '../domini/errors'
 import { receptesAmbCategoria, receptesAmbUnitat, textEnUs } from '../domini/configuracio'
 import { adreces } from '../navegacio'
-import { useCarrega } from '../useCarrega'
+import { useCarrega, useSituacio } from '../useCarrega'
 
-/** Pantalla per configurar les categories i les unitats. A la fase 5, només per a l'administrador. */
+/** Pantalla per configurar les categories i les unitats. Només per a l'administrador. */
 export function Configuracio({ repositori }: { repositori: Repositori }) {
   const carrega = useCarrega(
     useCallback(
@@ -19,14 +20,15 @@ export function Configuracio({ repositori }: { repositori: Repositori }) {
         ]),
       [repositori],
     ),
+    useSituacio(repositori).revisio,
   )
   if (carrega.estat !== 'llest') return <EstatCarrega estat={carrega.estat} />
   const [receptes, categories, unitats] = carrega.dades
 
   return (
     <>
-      <a className="enrere" href={adreces.llista}>
-        ← Totes les receptes
+      <a className="enrere" href={adreces.opcions}>
+        ← Opcions
       </a>
       <h2>Configuració</h2>
       <div className="configuracio">
@@ -89,12 +91,6 @@ interface PropsSeccio {
   onActualitza: (id: string, dades: DadesUnitat) => Promise<void>
   onEsborra: (id: string) => Promise<void>
   onMou?: (id: string, direccio: -1 | 1) => Promise<void>
-}
-
-function missatgeDe(motiu: unknown): string {
-  if (motiu instanceof ErrorDades) return motiu.message
-  console.error(motiu)
-  return "No s'ha pogut desar el canvi en aquest dispositiu. Torna-ho a provar."
 }
 
 function Seccio(props: PropsSeccio) {

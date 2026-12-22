@@ -161,3 +161,32 @@ Fes-les al mòbil quan el canvi estigui publicat.
       d'un pas i desa.
 - [ ] **3. Foto del plat:** canvia la foto del plat i desa. S'ha de veure la nova a la fitxa i a la
       llista.
+
+## Fase 5 – Receptes compartides (pendent de validació)
+
+Necessites dos dispositius, per exemple el mòbil i l'ordinador. Abans, cal tenir Vercel configurat.
+
+- [ ] **1. Entrar:** obre l'app. Ha de demanar un codi. Escriu-ne un d'inventat: no t'ha de deixar
+      entrar. Escriu la teva frase d'administrador: has de veure la llista, buida.
+- [ ] **2. Pujar receptes:** al mòbil, «Opcions» → «Receptes d'aquest dispositiu». Marca les bones i
+      puja-les. Les de prova no han de sortir a la llista general. Obre'n un parell: ingredients,
+      unitats i foto han de ser els de sempre.
+- [ ] **3. L'altre dispositiu:** entra a l'ordinador amb la mateixa frase. Hi has de veure les
+      receptes amb les fotos.
+- [ ] **4. Crear usuaris:** «Opcions» → «Usuaris». Crea un editor i un autor de prova i apunta't els
+      codis.
+- [ ] **5. Autor:** surt en un dispositiu i entra amb el codi de l'autor. Pot crear una recepta i
+      editar-la, però a les teves no hi ha d'haver «Edita», i enlloc «Esborra».
+- [ ] **6. Editor:** el mateix amb el codi de l'editor. Pot editar les teves, però no esborrar-les.
+- [ ] **7. Sincronitzar:** canvia un títol a l'ordinador. Al mòbil, toca «Sincronitza»: ha de sortir
+      el títol nou.
+- [ ] **8. Dues persones alhora:** obre la mateixa recepta per editar als dos dispositius. Desa'n una
+      i després l'altra: la segona ha d'avisar i no s'ha de desar.
+- [ ] **9. Sense internet:** posa el mòbil en mode avió, tanca l'app i torna-la a obrir. Has de poder
+      veure receptes i fotos. En desar-ne una, ha de dir que no hi ha connexió i conservar el text.
+- [ ] **10. Còpia de seguretat:** a l'ordinador, «Opcions» → «Còpia de seguretat» → «Baixa la còpia».
+      Copia el fitxer a OneDrive.
+- [ ] **11. Recuperar:** esborra una recepta de prova amb foto. A «Còpia de seguretat», tria el
+      fitxer: l'esborrada ha de sortir marcada. Recupera-la i comprova que torna amb la foto.
+- [ ] **12. Treure l'accés:** treu l'accés a l'usuari de prova. Al seu dispositiu, en sincronitzar,
+      ha de tornar a demanar el codi.

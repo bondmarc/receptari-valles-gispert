@@ -1,12 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import type { Repositori, Situacio } from './dades/repositori'
 
 export type Carrega<T> = { estat: 'carregant' } | { estat: 'error' } | { estat: 'llest'; dades: T }
 
 /**
  * Executa una lectura de dades en obrir la pantalla. `llegeix` ha de ser estable (useCallback).
- * `recarrega` la repeteix; mentrestant, es continuen veient les dades anteriors.
+ * Es repeteix quan canvia `revisio` o es crida `recarrega`; mentrestant, es continuen veient les
+ * dades anteriors.
  */
-export function useCarrega<T>(llegeix: () => Promise<T>): Carrega<T> & { recarrega: () => void } {
+export function useCarrega<T>(
+  llegeix: () => Promise<T>,
+  revisio = 0,
+): Carrega<T> & { recarrega: () => void } {
   const [intent, setIntent] = useState(0)
   const [carrega, setCarrega] = useState<Carrega<T>>({ estat: 'carregant' })
   useEffect(() => {
@@ -21,6 +26,11 @@ export function useCarrega<T>(llegeix: () => Promise<T>): Carrega<T> & { recarre
     return () => {
       vigent = false
     }
-  }, [llegeix, intent])
+  }, [llegeix, intent, revisio])
   return { ...carrega, recarrega: () => setIntent((n) => n + 1) }
+}
+
+/** Sessió i sincronització, sempre al dia. */
+export function useSituacio(repositori: Repositori): Situacio {
+  return useSyncExternalStore(repositori.escolta, repositori.situacio)
 }

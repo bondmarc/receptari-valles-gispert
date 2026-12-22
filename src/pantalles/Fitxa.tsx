@@ -3,16 +3,20 @@ import { Confirmacio } from '../components/Confirmacio'
 import { EstatCarrega } from '../components/EstatCarrega'
 import { Foto } from '../components/Foto'
 import type { Repositori } from '../dades/repositori'
+import { missatgeDe } from '../domini/errors'
 import { PERSONES_MAX, PERSONES_MIN } from '../domini/formulari'
 import { textQuantitat } from '../domini/quantitats'
 import { recalcula } from '../domini/recalcul'
+import { potEditar, potEsborrar } from '../domini/permisos'
 import { adreces, navega } from '../navegacio'
-import { useCarrega } from '../useCarrega'
+import { useCarrega, useSituacio } from '../useCarrega'
 import { NoTrobada } from './NoTrobada'
 
 export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }) {
   const [confirmant, setConfirmant] = useState(false)
-  const [error, setError] = useState(false)
+  const { jo, revisio } = useSituacio(repositori)
+  const [error, setError] = useState<string | null>(null)
+  const [esborrant, setEsborrant] = useState(false)
   /** Persones triades al selector; `null` són les de la recepta. No es desa. */
   const [triades, setTriades] = useState<number | null>(null)
   const carrega = useCarrega(
@@ -22,24 +26,29 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
           repositori.obteRecepta(id),
           repositori.llistaCategories(),
           repositori.llistaUnitats(),
+          repositori.llistaUsuaris(),
         ]),
       [repositori, id],
     ),
+    revisio,
   )
   if (carrega.estat !== 'llest') return <EstatCarrega estat={carrega.estat} />
-  const [recepta, categories, unitats] = carrega.dades
+  const [recepta, categories, unitats, usuaris] = carrega.dades
   if (!recepta) return <NoTrobada />
+  const autor = usuaris.find((usuari) => usuari.id === recepta.autorId)?.nom
   const persones = triades ?? recepta.persones
   const ingredients = recalcula(recepta.ingredients, recepta.persones, persones, unitats)
 
   async function esborra() {
     setConfirmant(false)
+    setError(null)
+    setEsborrant(true)
     try {
       await repositori.esborraRecepta(id)
       navega(adreces.llista, { substitueix: true })
     } catch (motiu) {
-      console.error(motiu)
-      setError(true)
+      setError(missatgeDe(motiu))
+      setEsborrant(false)
     }
   }
 
@@ -54,7 +63,7 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
       <h2>{recepta.titol}</h2>
       <p className="detall">
         Per a {recepta.persones} {recepta.persones === 1 ? 'persona' : 'persones'} · Dificultat{' '}
-        {recepta.dificultat} de 5
+        {recepta.dificultat} de 5{autor && ` · Creada per ${autor}`}
       </p>
       {recepta.foto && (
         <Foto
@@ -133,25 +142,35 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
       </div>
       {error && (
         <p className="avis error" role="alert">
-          No s'ha pogut esborrar la recepta. Torna-ho a provar.
+          {error}
         </p>
       )}
       <div className="accions">
-        <button type="button" className="boto perill-suau" onClick={() => setConfirmant(true)}>
-          Esborra
-        </button>
-        <button
-          type="button"
-          className="boto principal"
-          onClick={() => navega(adreces.edita(id), { substitueix: true })}
-        >
-          Edita
-        </button>
+        {potEsborrar(jo) && (
+          <button
+            type="button"
+            className="boto perill-suau"
+            disabled={esborrant}
+            onClick={() => setConfirmant(true)}
+          >
+            {esborrant ? 'Esborrant…' : 'Esborra'}
+          </button>
+        )}
+        {potEditar(jo, recepta) && (
+          <button
+            type="button"
+            className="boto principal"
+            disabled={esborrant}
+            onClick={() => navega(adreces.edita(id), { substitueix: true })}
+          >
+            Edita
+          </button>
+        )}
       </div>
       {confirmant && (
         <Confirmacio
           titol="Vols esborrar la recepta?"
-          text={`«${recepta.titol}» s'esborrarà d'aquest dispositiu i no es podrà recuperar.`}
+          text={`«${recepta.titol}» s'esborrarà per a tothom. Només es podrà recuperar si és en una còpia de seguretat.`}
           accio="Sí, esborra-la"
           cancela="No, conserva-la"
           onAccepta={esborra}

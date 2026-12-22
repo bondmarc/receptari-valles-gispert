@@ -1,8 +1,9 @@
 import { useCallback, useRef, useState, type KeyboardEvent } from 'react'
 import { CampFoto } from '../components/CampFoto'
 import type { ObteFoto } from '../components/Foto'
-import { ErrorDades, type FotosNoves } from '../dades/repositori'
+import type { FotosNoves } from '../dades/repositori'
 import type { Categoria, DadesRecepta, Pas, Unitat } from '../dades/tipus'
+import { missatgeDe } from '../domini/errors'
 import {
   DIFICULTATS,
   filaBuida,
@@ -104,12 +105,7 @@ export function FormulariRecepta({
     try {
       await onDesa(dades, fotosNoves.current)
     } catch (motiu) {
-      console.error(motiu)
-      setErrorDesant(
-        motiu instanceof ErrorDades
-          ? motiu.message
-          : "No s'ha pogut desar la recepta en aquest dispositiu. No tanquis la pantalla i torna-ho a provar.",
-      )
+      setErrorDesant(missatgeDe(motiu))
       setDesant(false)
     }
   }

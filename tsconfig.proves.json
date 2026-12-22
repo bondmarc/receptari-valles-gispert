@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.proves.tsbuildinfo",
+    /* Les proves de l'app fan servir el servidor de veritat, que és codi de Node. */
+    "types": ["vite/client", "vite-plugin-pwa/client", "node"]
+  },
+  "include": ["src/**/*.test.*", "src/test"],
+  "exclude": []
+}

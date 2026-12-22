@@ -31,3 +31,9 @@ dist-ssr
 # Fitxers generats per la PWA en mode desenvolupament
 dev-dist
 coverage
+
+# Dades del receptari de prova en local
+.dades-locals
+
+# Vercel
+.vercel

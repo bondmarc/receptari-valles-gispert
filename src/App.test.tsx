@@ -2,9 +2,10 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import type { Repositori } from './dades/repositori'
-import { creaRepositoriIndexedDB } from './dades/repositoriIndexedDB'
+import { creaReceptesLocals } from './dades/receptesLocals'
 import { redueix } from './domini/imatges'
 import { adreces, navega } from './navegacio'
+import { creaNuvol, jpeg, textJpeg } from './test/nuvol'
 
 // El navegador simulat no sap obrir imatges: la reducció es comprova a mà en un navegador real.
 vi.mock('./domini/imatges', async (original) => ({
@@ -14,11 +15,11 @@ vi.mock('./domini/imatges', async (original) => ({
 
 let repositori: Repositori
 
-beforeEach(() => {
+beforeEach(async () => {
   act(() => navega(adreces.llista, { descartaCanvis: true }))
-  repositori = creaRepositoriIndexedDB(crypto.randomUUID())
+  repositori = await creaNuvol().administrador()
   vi.mocked(redueix).mockImplementation(async (fitxer, mides) =>
-    mides.map(({ costat }) => new Blob([`${(fitxer as File).name}-${costat}`])),
+    mides.map(({ costat }) => jpeg(`${(fitxer as File).name}-${costat}`)),
   )
 })
 
@@ -28,10 +29,10 @@ const clica = (nom: string) => fireEvent.click(screen.getByRole('button', { name
 
 const triaFitxer = (etiqueta: string, nom: string) =>
   fireEvent.change(screen.getByLabelText(etiqueta), { target: { files: [new File(['x'], nom)] } })
-const textFoto = async (id = '') => (await repositori.obteFoto(id))?.text()
+const textFoto = async (id = '') => textJpeg(await repositori.obteFoto(id))
 
 async function obreNova() {
-  render(<App repositori={repositori} />)
+  render(<App repositori={repositori} llegeixLocals={creaReceptesLocals(crypto.randomUUID())} />)
   act(() => navega(adreces.nova))
   await screen.findByRole('heading', { name: 'Nova recepta' })
 }
@@ -51,7 +52,7 @@ const desaExemple = () =>
 
 describe('App', () => {
   it('mostra el títol i avisa quan no hi ha receptes', async () => {
-    render(<App repositori={repositori} />)
+    render(<App repositori={repositori} llegeixLocals={creaReceptesLocals(crypto.randomUUID())} />)
     expect(
       screen.getByRole('heading', { level: 1, name: 'Receptari Vallès Gispert' }),
     ).toBeInTheDocument()
@@ -97,22 +98,22 @@ describe('App', () => {
     expect(await repositori.llistaReceptes()).toEqual([])
   })
 
-  it('conserva el formulari i avisa si el dispositiu no pot desar', async () => {
+  it('conserva el formulari i avisa si no es pot desar', async () => {
     vi.spyOn(console, 'error').mockImplementationOnce(() => undefined)
     const { id } = await desaExemple()
-    repositori.actualitzaRecepta = () => Promise.reject(new Error('disc ple'))
-    render(<App repositori={repositori} />)
+    repositori.actualitzaRecepta = () => Promise.reject(new Error('inesperat'))
+    render(<App repositori={repositori} llegeixLocals={creaReceptesLocals(crypto.randomUUID())} />)
     act(() => navega(adreces.edita(id)))
     await screen.findByLabelText('Títol')
     escriu('Títol', 'Escudella de Nadal')
     clica('Desa la recepta')
-    expect(await screen.findByRole('alert')).toHaveTextContent("No s'ha pogut desar")
+    expect(await screen.findByRole('alert')).toHaveTextContent('No ha funcionat')
     expect(screen.getByLabelText('Títol')).toHaveValue('Escudella de Nadal')
   })
 
   it('edita una recepta: canvia, treu i reordena passos', async () => {
     const { id } = await desaExemple()
-    render(<App repositori={repositori} />)
+    render(<App repositori={repositori} llegeixLocals={creaReceptesLocals(crypto.randomUUID())} />)
     fireEvent.click(await screen.findByRole('link', { name: /Escudella/ }))
     fireEvent.click(await screen.findByRole('button', { name: 'Edita' }))
     await screen.findByRole('heading', { name: 'Edita la recepta' })
@@ -127,7 +128,7 @@ describe('App', () => {
 
   it('només esborra la recepta si es confirma', async () => {
     const { id } = await desaExemple()
-    render(<App repositori={repositori} />)
+    render(<App repositori={repositori} llegeixLocals={creaReceptesLocals(crypto.randomUUID())} />)
     act(() => navega(adreces.fitxa(id)))
     fireEvent.click(await screen.findByRole('button', { name: 'Esborra' }))
     clica('No, conserva-la')
@@ -157,7 +158,9 @@ describe('App', () => {
 
   it("desa la foto del plat, i als passos no se n'hi pot posar cap", async () => {
     const { id } = await desaExemple()
-    const { container } = render(<App repositori={repositori} />)
+    const { container } = render(
+      <App repositori={repositori} llegeixLocals={creaReceptesLocals(crypto.randomUUID())} />,
+    )
     act(() => navega(adreces.edita(id)))
     await screen.findByLabelText('Títol')
     triaFitxer('Càmera, foto del plat', 'plat')
@@ -187,11 +190,11 @@ describe('App', () => {
         foto: { id: 'f', miniaturaId: 'm' },
       },
       new Map([
-        ['f', new Blob(['f'])],
-        ['m', new Blob(['m'])],
+        ['f', jpeg('f')],
+        ['m', jpeg('m')],
       ]),
     )
-    render(<App repositori={repositori} />)
+    render(<App repositori={repositori} llegeixLocals={creaReceptesLocals(crypto.randomUUID())} />)
     act(() => navega(adreces.edita(id)))
     fireEvent.click(await screen.findByRole('button', { name: 'Treu la foto del plat' }))
     clica('Cancel·la')
@@ -203,7 +206,7 @@ describe('App', () => {
     clica('Desa la recepta')
     await screen.findByRole('button', { name: 'Edita' })
     expect(await repositori.obteRecepta(id)).not.toHaveProperty('foto')
-    expect(await repositori.obteFoto('f')).toBeUndefined()
+    await expect(repositori.obteFoto('f')).rejects.toThrow('ja no existeix')
   })
 
   it('avisa si la imatge no es pot obrir i deixa continuar', async () => {
@@ -226,7 +229,7 @@ describe('App', () => {
       ingredients: [{ id: 'i', nom: 'Cigrons', quantitat: 400, unitatId: 'g' }],
       passos: [],
     })
-    render(<App repositori={repositori} />)
+    render(<App repositori={repositori} llegeixLocals={creaReceptesLocals(crypto.randomUUID())} />)
     const titols = () => screen.queryAllByRole('link', { name: /Dificultat/ }).length
     await screen.findByRole('link', { name: /Hummus/ })
 
@@ -251,7 +254,7 @@ describe('App', () => {
 
   it("no filtra per una categoria marcada que s'ha esborrat", async () => {
     await desaExemple()
-    render(<App repositori={repositori} />)
+    render(<App repositori={repositori} llegeixLocals={creaReceptesLocals(crypto.randomUUID())} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Peix' }))
     expect(screen.getByText(/Cap recepta no compleix/)).toBeInTheDocument()
     act(() => navega(adreces.configuracio))
@@ -263,7 +266,7 @@ describe('App', () => {
   it('recalcula per persones sense canviar la recepta desada', async () => {
     const { id } = await desaExemple()
     const original = await repositori.obteRecepta(id)
-    render(<App repositori={repositori} />)
+    render(<App repositori={repositori} llegeixLocals={creaReceptesLocals(crypto.randomUUID())} />)
     act(() => navega(adreces.fitxa(id)))
     await screen.findByText('200 g')
     clica('Una persona menys')
