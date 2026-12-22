@@ -206,6 +206,14 @@ publicada, sobretot al mòbil.
 
 Resultat amb l'app publicada (2026-12-22, segons l'usuari): «Al mòbil ha anat bé.» Se li havia demanat
 entrar, pujar les receptes del mòbil i consultar-les en mode avió. No ha detallat els punts un per un i
-per això les caselles queden sense marcar. No consta que s'hagin provat a mà la 6 (editor), la 7
-(sincronitzar un canvi), la 8 (dues persones alhora) ni la 12 (treure l'accés): Claude només les ha
-comprovat amb proves automàtiques o en un navegador automatitzat.
+per això les caselles queden sense marcar.
+
+Més proves (2026-12-22, segons l'usuari), amb una familiar que té un Android:
+
+- Editor: «He provat amb una familiar Editor, funciona.»
+- Sincronització: ella ha creat una recepta i l'usuari la veu al seu dispositiu.
+- Còpia de seguretat: «He fet la còpia de seguretat i funciona bé.» No ha dit si l'ha guardada a
+  OneDrive ni si n'ha recuperat cap recepta amb l'app publicada (a la versió de prova, sí).
+
+No consta que s'hagin provat a mà la 8 (dues persones alhora), la 12 (treure l'accés) ni cap iPhone.
+Claude només ha comprovat la 8 i la 12 amb proves automàtiques o en un navegador automatitzat.
