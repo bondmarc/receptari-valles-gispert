@@ -73,6 +73,13 @@ export interface Repositori {
   /** Si la foto encara no és al dispositiu, la baixa. */
   obteFoto(id: string): Promise<Blob | undefined>
 
+  /**
+   * Identificadors dels passos marcats com a fets en aquest dispositiu. No es comparteixen, i
+   * caduquen sols al cap d'un dia de l'última marca.
+   */
+  passosFets(receptaId: string): string[]
+  desaPassosFets(receptaId: string, passos: string[]): void
+
   /*
    * Configuració. Les receptes guarden l'identificador de la categoria i de les unitats: canviar un
    * nom es veu a totes. Crear i actualitzar fallen amb `ErrorDades` si el nom és buit o repetit;

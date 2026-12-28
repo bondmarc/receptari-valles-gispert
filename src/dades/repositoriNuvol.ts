@@ -7,6 +7,7 @@ import {
   totsElsDe,
   type FotoDesada,
 } from './indexedDB'
+import { creaPassosFets } from './passosFets'
 import {
   MIDA_LOT,
   type Canvis,
@@ -83,6 +84,7 @@ export function creaRepositoriNuvol({
   envia = (adreca, opcions) => fetch(adreca, opcions),
 }: { nomBase?: string; envia?: Envia } = {}): Repositori {
   const base = creaConnexio(() => obreBase(nomBase))
+  const passosFets = creaPassosFets(`${nomBase}:passos-fets`)
 
   let situacio: Situacio = {
     jo: undefined,
@@ -410,6 +412,7 @@ export function creaRepositoriNuvol({
       const transaccio = (await base()).transaction(TOTS, 'readwrite')
       TOTS.forEach((magatzem) => transaccio.objectStore(magatzem).clear())
       await acabada(transaccio)
+      passosFets.esborra()
       publica({ avis: null, fotosPendents: 0 })
       await refresca()
     },
@@ -478,6 +481,9 @@ export function creaRepositoriNuvol({
       const foto = await resultat<FotoDesada | undefined>(transaccio.objectStore('fotos').get(id))
       return blobDeFoto(foto) ?? baixaFoto(id)
     },
+
+    passosFets: passosFets.llegeix,
+    desaPassosFets: passosFets.desa,
 
     async llistaCategories() {
       return (await llegeixTot<Categoria>('categories')).sort(perOrdre)

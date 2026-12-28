@@ -217,3 +217,16 @@ Més proves (2026-12-22, segons l'usuari), amb una familiar que té un Android:
 
 No consta que s'hagin provat a mà la 8 (dues persones alhora), la 12 (treure l'accés) ni cap iPhone.
 Claude només ha comprovat la 8 i la 12 amb proves automàtiques o en un navegador automatitzat.
+
+## Marcar els passos fets (pendent de validació)
+
+Fes-les al mòbil quan el canvi estigui publicat.
+
+- [ ] **1. Marcar i desmarcar:** obre una recepta amb passos i toca la casella del pas 1. Ha de sortir
+      el tic i el text més clar. Torna-la a tocar: s'ha de desmarcar.
+- [ ] **2. Es conserva:** marca dos passos, tanca l'app del tot i torna a obrir la recepta. Hi han de
+      continuar marcats.
+- [ ] **3. Desmarcar-ho tot:** toca «Desmarca tots els passos», a sota de l'últim pas.
+- [ ] **4. Comoditat:** comprova que la casella es toca bé amb el dit i que, en desplaçar la pantalla,
+      no es marca cap pas sense voler.
+- [ ] **5. L'endemà:** passat un dia de l'última marca, la recepta ha de sortir sense marcar.
