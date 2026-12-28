@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useReducer, useState } from 'react'
 import { Confirmacio } from '../components/Confirmacio'
 import { EstatCarrega } from '../components/EstatCarrega'
 import { Foto } from '../components/Foto'
@@ -19,6 +19,7 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
   const [esborrant, setEsborrant] = useState(false)
   /** Persones triades al selector; `null` són les de la recepta. No es desa. */
   const [triades, setTriades] = useState<number | null>(null)
+  const [, repinta] = useReducer((n: number) => n + 1, 0)
   const carrega = useCarrega(
     useCallback(
       () =>
@@ -38,6 +39,14 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
   const autor = usuaris.find((usuari) => usuari.id === recepta.autorId)?.nom
   const persones = triades ?? recepta.persones
   const ingredients = recalcula(recepta.ingredients, recepta.persones, persones, unitats)
+
+  // Es llegeixen cada vegada: així, si han caducat amb l'app oberta, desapareixen.
+  const fets = repositori.passosFets(id)
+
+  function desaFets(passos: string[]) {
+    repositori.desaPassosFets(id, passos)
+    repinta()
+  }
 
   async function esborra() {
     setConfirmant(false)
@@ -132,11 +141,33 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
           {recepta.passos.length === 0 ? (
             <p>Encara no hi ha passos.</p>
           ) : (
-            <ol className="passos">
-              {recepta.passos.map((pas) => (
-                <li key={pas.id}>{pas.text}</li>
-              ))}
-            </ol>
+            <>
+              <ol className="passos">
+                {recepta.passos.map((pas) => (
+                  <li key={pas.id}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={fets.includes(pas.id)}
+                        onChange={({ target }) =>
+                          desaFets(
+                            target.checked
+                              ? [...fets, pas.id]
+                              : fets.filter((fet) => fet !== pas.id),
+                          )
+                        }
+                      />
+                      <span>{pas.text}</span>
+                    </label>
+                  </li>
+                ))}
+              </ol>
+              {recepta.passos.some((pas) => fets.includes(pas.id)) && (
+                <button type="button" className="boto desmarca" onClick={() => desaFets([])}>
+                  Desmarca tots els passos
+                </button>
+              )}
+            </>
           )}
         </section>
       </div>

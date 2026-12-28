@@ -191,3 +191,18 @@ Preses per Claude. L'usuari les pot revisar.
 | 2026-12-22 | A més, el servidor guarda una còpia interna de les dades, sense fotos, abans del primer canvi de cada dia (31 fitxers que es van reescrivint).                                                                          | Xarxa de seguretat davant d'un error de l'app. No substitueix la còpia a OneDrive: és al mateix lloc.   |
 | 2026-12-22 | Si un codi deixa de valer, el dispositiu amaga les receptes però no les esborra. En sortir amb el botó, sí que les esborra.                                                                                             | Un error de configuració no ha de fer perdre les còpies de tothom.                                      |
 | 2026-12-22 | Llibreria nova: `@vercel/blob`, l'oficial de Vercel, només al servidor.                                                                                                                                                 | És la manera d'accedir a l'espai de dades.                                                              |
+
+## Marcar els passos fets (2026-12-28)
+
+Decisió de l'usuari: en consultar una recepta, cada pas porta una casella per marcar-lo i
+desmarcar-lo, i així se sap per quin pas es va.
+
+Decisions tècniques de Claude. L'usuari les pot revisar.
+
+| Data       | Decisió                                                                                           | Motiu                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 2026-12-28 | Les marques són de cada dispositiu: no es comparteixen ni canvien la recepta.                     | Dues persones poden cuinar el mateix alhora. No gasta gens del límit gratuït de Vercel i funciona sense internet. |
+| 2026-12-28 | Es conserven en sortir de la recepta o tancar l'app, i caduquen un dia després de l'última marca. | El mòbil pot tancar l'app a mitja recepta. La propera vegada que es cuini, surt neta.                             |
+| 2026-12-28 | Un botó, «Desmarca tots els passos», surt quan n'hi ha algun de marcat.                           | Tornar a començar sense esperar que caduquin.                                                                     |
+| 2026-12-28 | Es pot tocar la casella o el text del pas.                                                        | Més fàcil d'encertar mentre es cuina.                                                                             |
+| 2026-12-28 | Es guarden al `localStorage` del navegador i no a la base de dades del dispositiu.                | No cal canviar la versió de la base de dades.                                                                     |

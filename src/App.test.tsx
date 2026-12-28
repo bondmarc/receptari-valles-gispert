@@ -263,6 +263,29 @@ describe('App', () => {
     expect(await screen.findByRole('link', { name: /Escudella/ })).toBeInTheDocument()
   })
 
+  it('marca i desmarca els passos fets, i ho conserva en tornar a la recepta', async () => {
+    const { id } = await desaExemple()
+    const original = await repositori.obteRecepta(id)
+    render(<App repositori={repositori} llegeixLocals={creaReceptesLocals(crypto.randomUUID())} />)
+    act(() => navega(adreces.fitxa(id)))
+    const pas = (nom: string) => screen.findByRole('checkbox', { name: nom })
+    expect(await pas('Bullir')).not.toBeChecked()
+    expect(screen.queryByRole('button', { name: /Desmarca/ })).not.toBeInTheDocument()
+    fireEvent.click(await pas('Bullir'))
+    fireEvent.click(await pas('Servir'))
+    fireEvent.click(await pas('Servir'))
+
+    act(() => navega(adreces.llista))
+    await screen.findByRole('link', { name: /Escudella/ })
+    act(() => navega(adreces.fitxa(id)))
+    expect(await pas('Bullir')).toBeChecked()
+    expect(await pas('Servir')).not.toBeChecked()
+
+    clica('Desmarca tots els passos')
+    expect(await pas('Bullir')).not.toBeChecked()
+    expect(await repositori.obteRecepta(id)).toEqual(original)
+  })
+
   it('recalcula per persones sense canviar la recepta desada', async () => {
     const { id } = await desaExemple()
     const original = await repositori.obteRecepta(id)
