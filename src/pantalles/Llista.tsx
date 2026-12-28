@@ -3,8 +3,10 @@ import { EstatCarrega } from '../components/EstatCarrega'
 import { EstatSincronia } from '../components/EstatSincronia'
 import { Foto } from '../components/Foto'
 import type { Repositori } from '../dades/repositori'
+import type { Tipologia } from '../dades/tipus'
 import { avisCopia } from '../domini/copia'
 import { FILTRE_BUIT, filtraReceptes, type Filtre } from '../domini/cerca'
+import { nomTipologia, TIPOLOGIES, tipologiaDe } from '../domini/tipologia'
 import { adreces } from '../navegacio'
 import { useCarrega, useSituacio } from '../useCarrega'
 
@@ -29,12 +31,20 @@ export function Llista({ repositori, filtre, onFiltre }: Props) {
   const marcades = filtre.categories.filter((id) => categories.some((c) => c.id === id))
   const trobades = filtraReceptes(receptes, { ...filtre, categories: marcades })
   const recordatori = jo?.rol === 'administrador' && avisCopia(copiaEl, receptes.length)
-  const filtrant = filtre.text.trim() !== '' || marcades.length > 0
+  const filtrant = filtre.text.trim() !== '' || marcades.length > 0 || filtre.tipologies.length > 0
 
   const canviaCategoria = (id: string) =>
     onFiltre({
       ...filtre,
       categories: marcades.includes(id) ? marcades.filter((m) => m !== id) : [...marcades, id],
+    })
+
+  const canviaTipologia = (id: Tipologia) =>
+    onFiltre({
+      ...filtre,
+      tipologies: filtre.tipologies.includes(id)
+        ? filtre.tipologies.filter((t) => t !== id)
+        : [...filtre.tipologies, id],
     })
 
   return (
@@ -78,7 +88,21 @@ export function Llista({ repositori, filtre, onFiltre }: Props) {
               onChange={(e) => onFiltre({ ...filtre, text: e.target.value })}
             />
           </div>
-          <div role="group" aria-label="Filtra per categoria" className="filtre-categories">
+          <div role="group" aria-label="Filtra per tipus de recepta" className="filtre">
+            <span className="nom-filtre">Tipus de recepta</span>
+            {TIPOLOGIES.map(({ id, nom }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={filtre.tipologies.includes(id)}
+                onClick={() => canviaTipologia(id)}
+              >
+                {nom}
+              </button>
+            ))}
+          </div>
+          <div role="group" aria-label="Filtra per categoria" className="filtre">
+            <span className="nom-filtre">Categoria</span>
             {categories.map(({ id, nom }) => (
               <button
                 key={id}
@@ -113,6 +137,9 @@ export function Llista({ repositori, filtre, onFiltre }: Props) {
               <a href={adreces.fitxa(recepta.id)}>
                 <span className="resum">
                   <span className="categoria">
+                    {tipologiaDe(recepta) !== 'normal' && (
+                      <span className="tipologia">{nomTipologia(tipologiaDe(recepta))}</span>
+                    )}
                     {categories.find((c) => c.id === recepta.categoriaId)?.nom ?? 'Sense categoria'}
                   </span>
                   <strong>{recepta.titol}</strong>

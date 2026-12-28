@@ -3,6 +3,7 @@ import type { Origen } from '../dades/receptesLocals'
 import { ErrorDades, type Repositori } from '../dades/repositori'
 import type { DadesRecepta, Recepta, Unitat } from '../dades/tipus'
 import { clau } from './configuracio'
+import { tipologiaDe } from './tipologia'
 
 /*
  * Incorporar receptes de fora al receptari compartit: les que hi havia en un dispositiu abans de la
@@ -123,6 +124,7 @@ export async function importaReceptes(
     const ambFoto = hiEs === true || hiEs.every(Boolean)
     if (!ambFoto) senseFoto++
     const dades: DadesRecepta = {
+      tipologia: tipologiaDe(recepta),
       titol: recepta.titol,
       categoriaId: categories.get(recepta.categoriaId) ?? ID_DESCONEGUT,
       persones: recepta.persones,
@@ -150,12 +152,19 @@ export async function importaReceptes(
 export function mateixContingut(a: Recepta, b: Recepta): boolean {
   const contingut = (r: Recepta) =>
     JSON.stringify([
+      tipologiaDe(r),
       r.titol,
       r.categoriaId,
       r.persones,
       r.dificultat,
       r.ingredients.map((i) => [i.nom, i.quantitat, i.unitatId]),
-      r.passos.map((pas) => pas.text),
+      r.passos.map(({ text, thermomix }) => [
+        text,
+        thermomix?.velocitat,
+        thermomix?.segons,
+        thermomix?.temperatura,
+        thermomix?.girInvers,
+      ]),
       r.foto?.id,
     ])
   return contingut(a) === contingut(b)

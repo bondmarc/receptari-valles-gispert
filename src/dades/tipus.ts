@@ -41,7 +41,21 @@ export interface Ingredient {
 export interface Pas {
   id: string
   text: string
+  /** Només a les receptes de Thermomix, i només si el pas porta algun ajust. */
+  thermomix?: AjustThermomix
 }
+
+/** Com s'ha de posar la Thermomix en un pas. El que no s'ha indicat no hi és. */
+export interface AjustThermomix {
+  velocitat?: 'cullera' | number
+  segons?: number
+  /** En graus. */
+  temperatura?: number | 'varoma'
+  girInvers?: true
+}
+
+/** Tipus de recepta segons l'aparell. És a part de la categoria. */
+export type Tipologia = 'normal' | 'thermomix' | 'airfryer'
 
 /** La foto del plat es desa en dues mides. Cada identificador porta a una imatge. */
 export interface FotoPlat {
@@ -52,6 +66,8 @@ export interface FotoPlat {
 
 /** El que omple l'usuari al formulari. */
 export interface DadesRecepta {
+  /** Les receptes d'abans del 2026-12-28 no el porten: són normals (vegeu `tipologiaDe`). */
+  tipologia?: Tipologia
   titol: string
   categoriaId: string
   persones: number

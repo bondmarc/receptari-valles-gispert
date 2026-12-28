@@ -96,6 +96,13 @@ function desaRecepta(context: Context, enviament: Enviament) {
       "No s'ha desat: mentrestant, algú altre ha canviat aquesta recepta. Copia el que vulguis conservar, surt sense desar i torna-la a obrir per veure'n la versió nova.",
     )
 
+  // Una app oberta amb la versió d'abans no coneix el tipus: en desar, l'esborraria sense avisar.
+  if (anterior?.tipologia && !dades.tipologia)
+    throw new ErrorPeticio(
+      409,
+      "No s'ha desat: tens oberta una versió antiga de l'app. Copia el que vulguis conservar, tanca l'app del tot i torna-la a obrir.",
+    )
+
   exigeixReferencies(estat, dades, fotos)
   const ara = new Date().toISOString()
   const recepta: ReceptaDesada = {

@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest'
+import type { DadesRecepta } from '../dades/tipus'
 import {
   filaBuida,
   formulariBuit,
   formulariDeRecepta,
   mou,
+  pasBuit,
   validaFormulari,
   type Formulari,
+  type FormulariThermomix,
 } from './formulari'
 
 const minim = (canvis: Partial<Formulari> = {}): Formulari => ({
   ...formulariBuit(),
+  tipologia: 'normal',
   titol: 'Sopa',
   categoriaId: 'sopa',
   dificultat: 2,
@@ -17,9 +21,9 @@ const minim = (canvis: Partial<Formulari> = {}): Formulari => ({
 })
 
 describe('Validació del formulari', () => {
-  it('demana títol, categoria i dificultat', () => {
+  it('demana tipus de recepta, títol, categoria i dificultat', () => {
     const { errors } = validaFormulari({ ...formulariBuit(), titol: '   ' })
-    expect(Object.keys(errors ?? {})).toEqual(['titol', 'categoria', 'dificultat'])
+    expect(Object.keys(errors ?? {})).toEqual(['tipologia', 'titol', 'categoria', 'dificultat'])
   })
 
   it.each([0, 21, 2.5])('no accepta %d persones', (persones) => {
@@ -58,7 +62,8 @@ describe('Validació del formulari', () => {
   })
 
   it('una recepta desada passa pel formulari sense canviar', () => {
-    const dades = {
+    const dades: DadesRecepta = {
+      tipologia: 'thermomix',
       titol: 'Pa',
       categoriaId: 'altres',
       persones: 4,
@@ -70,11 +75,55 @@ describe('Validació del formulari', () => {
       ],
       passos: [
         { id: 'p', text: 'Pastar' },
-        { id: 'q', text: 'Coure' },
+        {
+          id: 'q',
+          text: 'Coure',
+          thermomix: { velocitat: 'cullera', segons: 90, temperatura: 'varoma', girInvers: true },
+        },
+        { id: 'r', text: 'Triturar', thermomix: { velocitat: 10, segons: 30 } },
+        { id: 's', text: 'Escalfar', thermomix: { segons: 5940, temperatura: 37 } },
       ],
       foto: { id: 'f2', miniaturaId: 'f3' },
     }
     expect(validaFormulari(formulariDeRecepta(dades)).dades).toEqual(dades)
+  })
+})
+
+describe('Ajustos de Thermomix', () => {
+  const pas = (thermomix: Partial<FormulariThermomix>, text = 'Sofregir') => {
+    const buit = pasBuit()
+    return { ...buit, text, thermomix: { ...buit.thermomix, ...thermomix } }
+  }
+
+  it("una recepta sense tipus s'edita com a normal", () => {
+    const { dades } = validaFormulari(minim())
+    expect(formulariDeRecepta({ ...dades!, tipologia: undefined }).tipologia).toBe('normal')
+  })
+
+  it.each(['normal', 'airfryer'] as const)('no es desen en una recepta %s', (tipologia) => {
+    const passos = [pas({ velocitat: '3', minuts: 'x' }), pas({ girInvers: true }, '')]
+    expect(validaFormulari(minim({ tipologia, passos })).dades?.passos).toEqual([
+      { id: passos[0].id, text: 'Sofregir' },
+    ])
+  })
+
+  it.each([
+    { minuts: '100' },
+    { segons: '60' },
+    { minuts: '1,5' },
+    { minuts: '-1' },
+    { segons: 'x' },
+  ])('no accepta el temps %j', (temps) => {
+    const passos = [pas(temps)]
+    expect(validaFormulari(minim({ tipologia: 'thermomix', passos })).errors).toHaveProperty(
+      `pas-temps-${passos[0].id}`,
+    )
+  })
+
+  it('demana el text si el pas només porta ajustos, i ignora els passos en blanc', () => {
+    const passos = [pas({ velocitat: '1' }, ' '), pasBuit()]
+    const { errors } = validaFormulari(minim({ tipologia: 'thermomix', passos }))
+    expect(Object.keys(errors ?? {})).toEqual([`pas-${passos[0].id}`])
   })
 })
 

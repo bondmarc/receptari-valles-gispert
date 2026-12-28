@@ -1,5 +1,13 @@
-import type { DadesRecepta, FotoPlat, Ingredient, Pas } from '../dades/tipus'
+import type {
+  AjustThermomix,
+  DadesRecepta,
+  FotoPlat,
+  Ingredient,
+  Pas,
+  Tipologia,
+} from '../dades/tipus'
 import { llegeixQuantitat, quantitatEditable } from './quantitats'
+import { MINUTS_MAX, TEMPERATURES, tipologiaDe, VELOCITATS } from './tipologia'
 
 export const PERSONES_MIN = 1
 export const PERSONES_MAX = 20
@@ -14,13 +22,29 @@ export interface FilaIngredient {
   senseQuantitat: boolean
 }
 
+/** Els ajustos de Thermomix mentre s'editen. Buit vol dir que no s'indica. */
+export interface FormulariThermomix {
+  velocitat: string
+  minuts: string
+  segons: string
+  temperatura: string
+  girInvers: boolean
+}
+
+export interface FilaPas {
+  id: string
+  text: string
+  thermomix: FormulariThermomix
+}
+
 export interface Formulari {
+  tipologia: Tipologia | null
   titol: string
   categoriaId: string
   persones: number
   dificultat: number | null
   ingredients: FilaIngredient[]
-  passos: Pas[]
+  passos: FilaPas[]
   foto?: FotoPlat
 }
 
@@ -33,12 +57,27 @@ export function filaBuida(): FilaIngredient {
   return { id: crypto.randomUUID(), nom: '', quantitat: '', unitatId: '', senseQuantitat: false }
 }
 
-export function pasBuit(): Pas {
-  return { id: crypto.randomUUID(), text: '' }
+function formulariThermomix(ajust: AjustThermomix = {}): FormulariThermomix {
+  const { velocitat, segons, temperatura, girInvers } = ajust
+  return {
+    velocitat: String(velocitat ?? ''),
+    minuts: segons !== undefined && segons >= 60 ? String(Math.floor(segons / 60)) : '',
+    segons: segons !== undefined && segons % 60 > 0 ? String(segons % 60) : '',
+    temperatura: String(temperatura ?? ''),
+    girInvers: girInvers ?? false,
+  }
+}
+
+export const teAjustos = ({ thermomix }: FilaPas): boolean =>
+  Object.values(thermomix).some((valor) => (typeof valor === 'string' ? valor.trim() : valor))
+
+export function pasBuit(): FilaPas {
+  return { id: crypto.randomUUID(), text: '', thermomix: formulariThermomix() }
 }
 
 export function formulariBuit(): Formulari {
   return {
+    tipologia: null,
     titol: '',
     categoriaId: '',
     persones: 4,
@@ -50,6 +89,7 @@ export function formulariBuit(): Formulari {
 
 export function formulariDeRecepta(recepta: DadesRecepta): Formulari {
   return {
+    tipologia: tipologiaDe(recepta),
     titol: recepta.titol,
     categoriaId: recepta.categoriaId,
     persones: recepta.persones,
@@ -61,8 +101,32 @@ export function formulariDeRecepta(recepta: DadesRecepta): Formulari {
       unitatId: unitatId ?? '',
       senseQuantitat: quantitat === null,
     })),
-    passos: recepta.passos,
+    passos: recepta.passos.map(({ id, text, thermomix }) => ({
+      id,
+      text,
+      thermomix: formulariThermomix(thermomix),
+    })),
     foto: recepta.foto,
+  }
+}
+
+/** Temps en segons, 0 si no s'ha indicat, o `null` si no és correcte. */
+function llegeixTemps({ minuts, segons }: FormulariThermomix): number | null {
+  const [m, s] = [minuts, segons].map((text) => {
+    const net = text.trim()
+    return /^\d*$/.test(net) ? Number(net) : NaN
+  })
+  return m <= MINUTS_MAX && s <= 59 ? m * 60 + s : null
+}
+
+function llegeixThermomix(fila: FormulariThermomix, segons: number): AjustThermomix {
+  const velocitat = VELOCITATS.find((valor) => String(valor) === fila.velocitat)
+  const temperatura = TEMPERATURES.find((valor) => String(valor) === fila.temperatura)
+  return {
+    ...(velocitat !== undefined && { velocitat }),
+    ...(segons > 0 && { segons }),
+    ...(temperatura !== undefined && { temperatura }),
+    ...(fila.girInvers && { girInvers: true as const }),
   }
 }
 
@@ -72,8 +136,9 @@ export function formulariDeRecepta(recepta: DadesRecepta): Formulari {
  */
 export function validaFormulari(formulari: Formulari): Validacio {
   const errors: Errors = {}
-  const { categoriaId, persones, dificultat, foto } = formulari
+  const { tipologia, categoriaId, persones, dificultat, foto } = formulari
 
+  if (!tipologia) errors.tipologia = 'Tria el tipus de recepta.'
   const titol = formulari.titol.trim()
   if (!titol) errors.titol = 'Escriu el títol de la recepta.'
   if (!categoriaId) errors.categoria = 'Tria una categoria.'
@@ -103,13 +168,28 @@ export function validaFormulari(formulari: Formulari): Validacio {
     })
   }
 
-  const passos = formulari.passos
-    .map(({ id, text }) => ({ id, text: text.trim() }))
-    .filter((pas) => pas.text)
+  const passos: Pas[] = []
+  for (const fila of formulari.passos) {
+    const { id } = fila
+    const text = fila.text.trim()
+    const ambAjustos = tipologia === 'thermomix' && teAjustos(fila)
+    if (!text && !ambAjustos) continue
+    if (!text) errors[`pas-${id}`] = "Escriu què s'ha de fer en aquest pas."
+    if (!ambAjustos) {
+      passos.push({ id, text })
+      continue
+    }
+    const segons = llegeixTemps(fila.thermomix)
+    if (segons === null)
+      errors[`pas-temps-${id}`] = `Temps: minuts de 0 a ${MINUTS_MAX} i segons de 0 a 59.`
+    const thermomix = llegeixThermomix(fila.thermomix, segons ?? 0)
+    passos.push({ id, text, ...(Object.keys(thermomix).length > 0 && { thermomix }) })
+  }
 
-  if (dificultat === null || Object.keys(errors).length > 0) return { errors }
+  if (!tipologia || dificultat === null || Object.keys(errors).length > 0) return { errors }
   return {
     dades: {
+      tipologia,
       titol,
       categoriaId,
       persones,

@@ -295,3 +295,45 @@ describe('Desar', () => {
     vi.useRealTimers()
   })
 })
+
+describe('Tipus de recepta', () => {
+  const ajust = { velocitat: 'cullera', segons: 90, temperatura: 'varoma', girInvers: true }
+  const ambAjust = (thermomix: object, tipologia = 'thermomix') => ({
+    ...PA,
+    tipologia,
+    passos: [{ id: 'p', text: 'Pastar', thermomix }],
+  })
+
+  it('desa els ajustos de Thermomix, i només en receptes de Thermomix', async () => {
+    const { desa, desat } = prepara()
+    expect((await desa(CLAU, 'a', ambAjust({ ...ajust, altre: 1 }), null)).estat).toBe(200)
+    expect((await desa(CLAU, 'b', ambAjust(ajust, 'normal'), null)).estat).toBe(200)
+    const [a, b] = desat().receptes
+    expect(a).toMatchObject({ tipologia: 'thermomix' })
+    expect(a.passos).toEqual([{ id: 'p', text: 'Pastar', thermomix: ajust }])
+    expect(b.passos).toEqual([{ id: 'p', text: 'Pastar' }])
+  })
+
+  it.each([{ velocitat: 11 }, { velocitat: '3' }, { segons: 0 }, { temperatura: 125 }])(
+    "rebutja l'ajust %j",
+    async (dolent) => {
+      const { desa } = prepara()
+      expect((await desa(CLAU, 'a', ambAjust(dolent), null)).estat).toBe(400)
+    },
+  )
+
+  it("rebutja un tipus desconegut i accepta receptes sense tipus, com les d'abans", async () => {
+    const { desa } = prepara()
+    expect((await desa(CLAU, 'a', { ...PA, tipologia: 'forn' }, null)).estat).toBe(400)
+    expect((await desa(CLAU, 'a', PA, null)).estat).toBe(200)
+  })
+
+  it("una app antiga no pot esborrar el tipus ni els ajustos d'una recepta", async () => {
+    const { desa, desat } = prepara()
+    const { canvis } = await desa(CLAU, 'a', ambAjust(ajust), null)
+    const resposta = await desa(CLAU, 'a', { ...PA, titol: 'Pa nou' }, canvis.versio)
+    expect(resposta.estat).toBe(409)
+    expect(resposta.error).toContain('versió antiga')
+    expect(desat().receptes[0].passos[0].thermomix).toEqual(ajust)
+  })
+})

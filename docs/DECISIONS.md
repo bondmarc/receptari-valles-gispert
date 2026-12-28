@@ -206,3 +206,26 @@ Decisions tècniques de Claude. L'usuari les pot revisar.
 | 2026-12-28 | Un botó, «Desmarca tots els passos», surt quan n'hi ha algun de marcat.                           | Tornar a començar sense esperar que caduquin.                                                                     |
 | 2026-12-28 | Es pot tocar la casella o el text del pas.                                                        | Més fàcil d'encertar mentre es cuina.                                                                             |
 | 2026-12-28 | Es guarden al `localStorage` del navegador i no a la base de dades del dispositiu.                | No cal canviar la versió de la base de dades.                                                                     |
+
+## Tipus de recepta: Normal, Thermomix i Airfryer (2026-12-28)
+
+Decisions de l'usuari:
+
+- Hi ha tres tipus de recepta, separats de les categories: Normal, Thermomix i Airfryer. És el primer
+  que es tria en editar, i s'hi pot buscar.
+- Els passos de Thermomix poden portar velocitat (Cullera, 1, 2… 10), temps, temperatura i gir invers,
+  amb una fletxa cap a l'esquerra com la de la Thermomix.
+- Les receptes normals no porten res més. **Pendent de l'usuari:** què ha de portar l'Airfryer.
+
+Decisions tècniques de Claude. L'usuari les pot revisar.
+
+| Data       | Decisió                                                                                              | Motiu                                                                                                                                                              |
+| ---------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-28 | Les receptes que ja hi havia són normals. Es poden canviar editant-les.                              | Cap no es perd ni s'ha de tocar.                                                                                                                                   |
+| 2026-12-28 | En una recepta nova no hi ha cap tipus marcat, i sense triar-ne un no es pot desar.                  | Evita receptes desades com a normals per descuit.                                                                                                                  |
+| 2026-12-28 | Temperatures: 37 °C, de 40 a 120 °C de 5 en 5, i Varoma. Temps: fins a 99 min 59 s.                  | La màquina de l'usuari arriba a 100 °C, però la TM5 arriba a 120 °C segons el manual, i l'usuari ha decidit deixar-hi les dues. Els salts de 5 en 5 són de Claude. |
+| 2026-12-28 | Els quatre ajustos són opcionals, però el pas ha de tenir text.                                      | No tots els passos fan servir la màquina.                                                                                                                          |
+| 2026-12-28 | Si una recepta deixa de ser de Thermomix, en desar es perden els ajustos. L'editor avisa abans.      | Una recepta normal no ha de portar dades amagades.                                                                                                                 |
+| 2026-12-28 | Es poden marcar uns quants tipus alhora i combinar-los amb les categories i el text.                 | Com les categories.                                                                                                                                                |
+| 2026-12-28 | A la llista i a la fitxa surt una etiqueta només si és Thermomix o Airfryer.                         | Les normals són la majoria.                                                                                                                                        |
+| 2026-12-28 | Una app oberta amb la versió antiga no pot desar canvis en una recepta que ja té tipus: rep un avís. | N'esborraria el tipus i els ajustos sense dir res.                                                                                                                 |

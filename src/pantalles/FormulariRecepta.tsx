@@ -1,8 +1,9 @@
 import { useCallback, useRef, useState, type KeyboardEvent } from 'react'
 import { CampFoto } from '../components/CampFoto'
+import { CampsThermomix } from '../components/CampsThermomix'
 import type { ObteFoto } from '../components/Foto'
 import type { FotosNoves } from '../dades/repositori'
-import type { Categoria, DadesRecepta, Pas, Unitat } from '../dades/tipus'
+import type { Categoria, DadesRecepta, Unitat } from '../dades/tipus'
 import { missatgeDe } from '../domini/errors'
 import {
   DIFICULTATS,
@@ -11,12 +12,16 @@ import {
   pasBuit,
   PERSONES_MAX,
   PERSONES_MIN,
+  teAjustos,
   validaFormulari,
   type Errors,
   type FilaIngredient,
+  type FilaPas,
   type Formulari,
+  type FormulariThermomix,
 } from '../domini/formulari'
 import { MIDA_MINIATURA, MIDA_PLAT, redueix } from '../domini/imatges'
+import { TIPOLOGIES } from '../domini/tipologia'
 import { useAvisCanvis } from '../navegacio'
 
 const PERSONES = Array.from(
@@ -87,11 +92,21 @@ export function FormulariRecepta({
     }
   }
 
-  const canviaPas = (id: string, canvis: Partial<Pas>) =>
+  const canviaPas = (id: string, canvis: Partial<FilaPas>) =>
     setFormulari((f) => ({
       ...f,
       passos: f.passos.map((pas) => (pas.id === id ? { ...pas, ...canvis } : pas)),
     }))
+
+  const canviaThermomix = (id: string, canvis: Partial<FormulariThermomix>) =>
+    setFormulari((f) => ({
+      ...f,
+      passos: f.passos.map((pas) =>
+        pas.id === id ? { ...pas, thermomix: { ...pas.thermomix, ...canvis } } : pas,
+      ),
+    }))
+
+  const esThermomix = formulari.tipologia === 'thermomix'
 
   async function desa() {
     const { dades, errors: nousErrors } = validaFormulari(formulari)
@@ -138,6 +153,30 @@ export function FormulariRecepta({
         void desa()
       }}
     >
+      <fieldset className="camp">
+        <legend>Tipus de recepta</legend>
+        <div className="opcions-radio tipologia">
+          {TIPOLOGIES.map(({ id, nom }, index) => (
+            <label key={id}>
+              <input
+                {...(index === 0 ? camp('tipologia') : {})}
+                type="radio"
+                name="tipologia"
+                checked={formulari.tipologia === id}
+                onChange={() => canvia({ tipologia: id })}
+              />
+              <span>{nom}</span>
+            </label>
+          ))}
+        </div>
+        {missatge('tipologia')}
+        {formulari.tipologia && !esThermomix && formulari.passos.some(teAjustos) && (
+          <p className="detall" role="status">
+            En desar, es perdran els ajustos de Thermomix dels passos.
+          </p>
+        )}
+      </fieldset>
+
       <div className="camp">
         <label htmlFor="titol">Títol</label>
         <input
@@ -185,7 +224,7 @@ export function FormulariRecepta({
 
         <fieldset className="camp">
           <legend>Dificultat (1 fàcil, 5 difícil)</legend>
-          <div className="dificultat">
+          <div className="opcions-radio dificultat">
             {DIFICULTATS.map((n, index) => (
               <label key={n}>
                 <input
@@ -314,13 +353,26 @@ export function FormulariRecepta({
                 <span className="numero" aria-hidden="true">
                   {numero}
                 </span>
-                <textarea
-                  rows={3}
-                  placeholder="Què s'ha de fer en aquest pas?"
-                  aria-label={`Pas ${numero}`}
-                  value={pas.text}
-                  onChange={(e) => canviaPas(pas.id, { text: e.target.value })}
-                />
+                <div className="cos-pas">
+                  <textarea
+                    {...camp(`pas-${pas.id}`)}
+                    rows={3}
+                    placeholder="Què s'ha de fer en aquest pas?"
+                    aria-label={`Pas ${numero}`}
+                    value={pas.text}
+                    onChange={(e) => canviaPas(pas.id, { text: e.target.value })}
+                  />
+                  {missatge(`pas-${pas.id}`)}
+                  {esThermomix && (
+                    <CampsThermomix
+                      numero={numero}
+                      valor={pas.thermomix}
+                      campTemps={camp(`pas-temps-${pas.id}`)}
+                      missatgeTemps={missatge(`pas-temps-${pas.id}`)}
+                      onCanvia={(canvis) => canviaThermomix(pas.id, canvis)}
+                    />
+                  )}
+                </div>
                 <div className="botons-pas">
                   <button
                     type="button"

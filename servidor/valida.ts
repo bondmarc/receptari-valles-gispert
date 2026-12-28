@@ -1,6 +1,7 @@
 import type { DadesUsuari, Enviament, FotoEnviada, Posicio } from '../src/dades/protocol.js'
 import { ROLS } from '../src/dades/protocol.js'
-import type { DadesRecepta, DadesUnitat } from '../src/dades/tipus.js'
+import type { AjustThermomix, DadesRecepta, DadesUnitat } from '../src/dades/tipus.js'
+import { SEGONS_MAX, TEMPERATURES, TIPOLOGIES, VELOCITATS } from '../src/domini/tipologia.js'
 import { ErrorPeticio } from './errors.js'
 
 /*
@@ -51,10 +52,37 @@ function quantitat(valor: unknown): number | null {
   return valor
 }
 
+function opcio<T>(valor: unknown, que: string, opcions: T[]): T {
+  const trobada = opcions.find((coneguda) => coneguda === valor)
+  if (trobada === undefined) falla(que)
+  return trobada
+}
+
+function ajustThermomix(valor: unknown): AjustThermomix {
+  const { velocitat, segons, temperatura, girInvers } = objecte(valor, 'un ajust de Thermomix')
+  return {
+    ...(velocitat !== undefined && { velocitat: opcio(velocitat, 'una velocitat', VELOCITATS) }),
+    ...(segons !== undefined && { segons: enter(segons, 'un temps', 1, SEGONS_MAX) }),
+    ...(temperatura !== undefined && {
+      temperatura: opcio(temperatura, 'una temperatura', TEMPERATURES),
+    }),
+    ...(girInvers === true && { girInvers }),
+  }
+}
+
 export function llegeixRecepta(valor: unknown): DadesRecepta {
   const dades = objecte(valor, 'la recepta')
   const foto = dades.foto === undefined ? undefined : objecte(dades.foto, 'la foto')
+  const tipologia =
+    dades.tipologia === undefined
+      ? undefined
+      : opcio(
+          dades.tipologia,
+          'el tipus de recepta',
+          TIPOLOGIES.map(({ id }) => id),
+        )
   return {
+    ...(tipologia && { tipologia }),
     titol: text(dades.titol, 'el títol', 120),
     categoriaId: identificador(dades.categoriaId, 'la categoria'),
     persones: enter(dades.persones, 'el nombre de persones', 1, 20),
@@ -70,7 +98,12 @@ export function llegeixRecepta(valor: unknown): DadesRecepta {
     }),
     passos: llista(dades.passos, 'la llista de passos', 200, (element) => {
       const pas = objecte(element, 'un pas')
-      return { id: identificador(pas.id), text: text(pas.text, "el text d'un pas", 10_000) }
+      return {
+        id: identificador(pas.id),
+        text: text(pas.text, "el text d'un pas", 10_000),
+        ...(tipologia === 'thermomix' &&
+          pas.thermomix !== undefined && { thermomix: ajustThermomix(pas.thermomix) }),
+      }
     }),
     ...(foto && {
       foto: { id: identificador(foto.id), miniaturaId: identificador(foto.miniaturaId) },

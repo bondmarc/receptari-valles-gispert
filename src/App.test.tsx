@@ -61,6 +61,7 @@ describe('App', () => {
 
   it('crea una recepta amb un ingredient sense quantitat i els passos reordenats', async () => {
     await obreNova()
+    fireEvent.click(screen.getByRole('radio', { name: 'Normal' }))
     escriu('Títol', 'Pa amb tomàquet')
     escriu('Categoria', 'altres')
     escriu('Persones', '2')
@@ -86,12 +87,57 @@ describe('App', () => {
     expect(recepta.passos.map((p) => p.text)).toEqual(['Torrar', 'Sucar'])
   })
 
+  it('crea una recepta de Thermomix amb els ajustos als passos', async () => {
+    await obreNova()
+    fireEvent.click(screen.getByRole('radio', { name: 'Normal' }))
+    expect(screen.queryByLabelText('Velocitat del pas 1')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'Thermomix' }))
+    escriu('Títol', 'Sofregit')
+    escriu('Categoria', 'altres')
+    fireEvent.click(screen.getByRole('radio', { name: '1' }))
+    escriu('Pas 1', 'Sofregir la ceba')
+    escriu('Velocitat del pas 1', 'cullera')
+    escriu('Temperatura del pas 1', '120')
+    escriu('Minuts del pas 1', '7')
+    escriu('Segons del pas 1', '75')
+    fireEvent.click(screen.getByLabelText('Gir invers del pas 1'))
+    clica('Desa la recepta')
+    expect(screen.getByLabelText('Minuts del pas 1')).toHaveAccessibleDescription(/segons de 0 a/)
+    escriu('Segons del pas 1', '30')
+
+    // En canviar de tipus s'avisa, i si es torna enrere no s'ha perdut res.
+    fireEvent.click(screen.getByRole('radio', { name: 'Airfryer' }))
+    expect(screen.getByText(/es perdran els ajustos/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'Thermomix' }))
+    clica('Desa la recepta')
+
+    await screen.findByRole('heading', { name: 'Sofregit' })
+    for (const text of ['Thermomix', '7 min 30 s', '120 °C', 'Vel. cullera'])
+      expect(screen.getByText(text)).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Gir invers' })).toBeInTheDocument()
+    const [recepta] = await repositori.llistaReceptes()
+    expect(recepta.tipologia).toBe('thermomix')
+    expect(recepta.passos[0].thermomix).toEqual({
+      velocitat: 'cullera',
+      segons: 450,
+      temperatura: 120,
+      girInvers: true,
+    })
+
+    fireEvent.click(screen.getByRole('link', { name: /Totes les receptes/ }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Airfryer' }))
+    expect(screen.queryByRole('link', { name: /Sofregit/ })).not.toBeInTheDocument()
+    clica('Thermomix')
+    expect(screen.getByRole('link', { name: /Sofregit/ })).toBeInTheDocument()
+  })
+
   it('no desa una recepta incompleta i marca els camps que falten', async () => {
     await obreNova()
     clica('Desa la recepta')
     expect(screen.getByRole('alert')).toHaveTextContent("No s'ha desat")
     expect(screen.getByLabelText('Títol')).toHaveAccessibleDescription(/Escriu el títol/)
-    expect(screen.getByLabelText('Títol')).toHaveFocus()
+    expect(screen.getByRole('radio', { name: 'Normal' })).toHaveFocus()
+    expect(screen.getByText('Tria el tipus de recepta.')).toBeInTheDocument()
     escriu('Títol', 'Sopa')
     expect(screen.queryByText(/Escriu el títol/)).not.toBeInTheDocument()
     expect(screen.getByText('Tria una categoria.')).toBeInTheDocument()
