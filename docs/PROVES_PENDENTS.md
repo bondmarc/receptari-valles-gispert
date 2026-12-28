@@ -20,6 +20,10 @@ Abans de publicar, fes les proves 2 a 5 a la versió de prova. La 1 i la 6, amb 
 - [ ] **6. Cuinar:** segueix una recepta de Thermomix amb el mòbil i jutja si els ajustos es llegeixen
       bé.
 
+Resultat a la versió de prova (2026-12-28, segons l'usuari): «Està bé», tret de les temperatures: la
+seva Thermomix arriba a 100 °C i després ve Varoma. S'han deixat fins a 120 °C pels models que hi
+arriben, i ha demanat publicar-ho. No ha detallat els punts un per un ni el dispositiu.
+
 ## Fase 0 – Base (validada per l'usuari el 2026-12-21)
 
 - [x] **Ordinador (Chrome o Edge):** l'app arrenca amb `npm run dev` i es veu el títol

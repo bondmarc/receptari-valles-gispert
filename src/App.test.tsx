@@ -97,7 +97,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('radio', { name: '1' }))
     escriu('Pas 1', 'Sofregir la ceba')
     escriu('Velocitat del pas 1', 'cullera')
-    escriu('Temperatura del pas 1', '100')
+    escriu('Temperatura del pas 1', '120')
     escriu('Minuts del pas 1', '7')
     escriu('Segons del pas 1', '75')
     fireEvent.click(screen.getByLabelText('Gir invers del pas 1'))
@@ -112,7 +112,7 @@ describe('App', () => {
     clica('Desa la recepta')
 
     await screen.findByRole('heading', { name: 'Sofregit' })
-    for (const text of ['Thermomix', '7 min 30 s', '100 °C', 'Vel. cullera'])
+    for (const text of ['Thermomix', '7 min 30 s', '120 °C', 'Vel. cullera'])
       expect(screen.getByText(text)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Gir invers' })).toBeInTheDocument()
     const [recepta] = await repositori.llistaReceptes()
@@ -120,7 +120,7 @@ describe('App', () => {
     expect(recepta.passos[0].thermomix).toEqual({
       velocitat: 'cullera',
       segons: 450,
-      temperatura: 100,
+      temperatura: 120,
       girInvers: true,
     })
 

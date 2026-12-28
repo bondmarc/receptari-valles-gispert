@@ -314,7 +314,7 @@ describe('Tipus de recepta', () => {
     expect(b.passos).toEqual([{ id: 'p', text: 'Pastar' }])
   })
 
-  it.each([{ velocitat: 11 }, { velocitat: '3' }, { segons: 0 }, { temperatura: 105 }])(
+  it.each([{ velocitat: 11 }, { velocitat: '3' }, { segons: 0 }, { temperatura: 125 }])(
     "rebutja l'ajust %j",
     async (dolent) => {
       const { desa } = prepara()
