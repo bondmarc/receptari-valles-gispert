@@ -3,6 +3,23 @@
 Coses que les proves automàtiques no poden comprovar i que l'usuari ha de provar en dispositius
 reals. Quan una prova estigui feta, marca-la amb [x] i anota-hi la data i el resultat.
 
+## Tipus de recepta: Normal, Thermomix i Airfryer (pendent de validació)
+
+Abans de publicar, fes les proves 2 a 5 a la versió de prova. La 1 i la 6, amb l'app publicada.
+
+- [ ] **1. Les receptes hi són:** obre dues o tres receptes que ja tenies. Han de sortir igual que
+      abans. En editar-ne una, ha de sortir marcat «Normal».
+- [ ] **2. Tipus obligatori:** toca «Nova recepta» i, sense triar tipus, «Desa la recepta». Ha de
+      demanar el tipus.
+- [ ] **3. Thermomix:** crea una recepta de Thermomix. A un pas, posa velocitat «Cullera», 100 °C,
+      5 min i gir invers. A la fitxa s'ha de veure tot a sota del text. Compara la fletxa amb la de la
+      teva màquina.
+- [ ] **4. Temperatures i velocitats:** comprova que hi ha totes les que fas servir a la teva màquina.
+- [ ] **5. Buscar:** a la llista, toca «Thermomix»: només n'han de sortir les de Thermomix. Marca-hi
+      també una categoria.
+- [ ] **6. Cuinar:** segueix una recepta de Thermomix amb el mòbil i jutja si els ajustos es llegeixen
+      bé.
+
 ## Fase 0 – Base (validada per l'usuari el 2026-12-21)
 
 - [x] **Ordinador (Chrome o Edge):** l'app arrenca amb `npm run dev` i es veu el títol

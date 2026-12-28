@@ -227,5 +227,24 @@ describe('Receptes que només eren en un dispositiu', () => {
     const passos = [{ id: 'un-altre', text: 'Pastar' }]
     expect(mateixContingut(local('r'), local('r', { passos, versio: 9 }))).toBe(true)
     expect(mateixContingut(local('r'), local('r', { persones: 3 }))).toBe(false)
+    expect(mateixContingut(local('r'), local('r', { tipologia: 'normal' }))).toBe(true)
+    expect(mateixContingut(local('r'), local('r', { tipologia: 'airfryer' }))).toBe(false)
+  })
+
+  it('una recepta de Thermomix torna de la còpia amb els ajustos', async () => {
+    const thermomix = { velocitat: 'cullera', segons: 90, girInvers: true } as const
+    const recepta = local('r', {
+      tipologia: 'thermomix',
+      passos: [{ id: 'p', text: 'Pastar', thermomix }],
+    })
+    await puja(admin, origen([recepta]))
+    const { fitxer } = await creaCopia(admin)
+    await admin.esborraRecepta('r')
+    const copia = await obreCopia(fitxer)
+    await importaReceptes(admin, copia, copia.origen.receptes)
+    const tornada = await admin.obteRecepta('r')
+    expect(tornada?.tipologia).toBe('thermomix')
+    expect(tornada?.passos[0].thermomix).toEqual(thermomix)
+    expect(mateixContingut(recepta, local('r', { tipologia: 'thermomix' }))).toBe(false)
   })
 })

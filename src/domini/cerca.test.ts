@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Recepta } from '../dades/tipus'
-import { filtraReceptes } from './cerca'
+import { FILTRE_BUIT, filtraReceptes, type Filtre } from './cerca'
 
 const recepta = (titol: string, categoriaId: string, ...noms: string[]): Recepta => ({
   id: titol,
@@ -21,7 +21,7 @@ const RECEPTES = [
   recepta('Truita', 'altres', 'Ous', 'Patates'),
 ]
 const troba = (text: string, ...categories: string[]) =>
-  filtraReceptes(RECEPTES, { text, categories }).map((r) => r.titol)
+  filtraReceptes(RECEPTES, { text, tipologies: [], categories }).map((r) => r.titol)
 
 describe('Cerca de receptes', () => {
   it('sense filtre, o només amb espais i signes, surten totes en el mateix ordre', () => {
@@ -58,5 +58,25 @@ describe('Cerca de receptes', () => {
     expect(troba('', 'peix', 'amanida')).toEqual(['Amanida de col·liflor', 'Esqueixada'])
     expect(troba('tomaquet', 'altres')).toEqual(['Pa amb tomàquet'])
     expect(troba('tomaquet', 'amanida')).toEqual([])
+  })
+
+  it('filtra per tipus de recepta, i les que no en porten són normals', () => {
+    const receptes: Recepta[] = [
+      RECEPTES[0],
+      { ...RECEPTES[1], tipologia: 'thermomix' },
+      { ...RECEPTES[2], tipologia: 'airfryer' },
+      { ...RECEPTES[3], tipologia: 'normal' },
+    ]
+    const titols = (canvis: Partial<Filtre>) =>
+      filtraReceptes(receptes, { ...FILTRE_BUIT, ...canvis }).map((r) => r.titol)
+    expect(titols({ tipologies: ['normal'] })).toEqual(['Amanida de col·liflor', 'Truita'])
+    expect(titols({ tipologies: ['thermomix', 'airfryer'] })).toEqual([
+      'Esqueixada',
+      'Pa amb tomàquet',
+    ])
+    expect(titols({ tipologies: ['airfryer'], categories: ['altres'], text: 'pa' })).toEqual([
+      'Pa amb tomàquet',
+    ])
+    expect(titols({ tipologies: ['thermomix'], categories: ['altres'] })).toEqual([])
   })
 })

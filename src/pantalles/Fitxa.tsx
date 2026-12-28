@@ -1,4 +1,5 @@
 import { useCallback, useReducer, useState } from 'react'
+import { AjustosThermomix } from '../components/AjustosThermomix'
 import { Confirmacio } from '../components/Confirmacio'
 import { EstatCarrega } from '../components/EstatCarrega'
 import { Foto } from '../components/Foto'
@@ -8,6 +9,7 @@ import { PERSONES_MAX, PERSONES_MIN } from '../domini/formulari'
 import { textQuantitat } from '../domini/quantitats'
 import { recalcula } from '../domini/recalcul'
 import { potEditar, potEsborrar } from '../domini/permisos'
+import { nomTipologia, tipologiaDe } from '../domini/tipologia'
 import { adreces, navega } from '../navegacio'
 import { useCarrega, useSituacio } from '../useCarrega'
 import { NoTrobada } from './NoTrobada'
@@ -37,6 +39,7 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
   const [recepta, categories, unitats, usuaris] = carrega.dades
   if (!recepta) return <NoTrobada />
   const autor = usuaris.find((usuari) => usuari.id === recepta.autorId)?.nom
+  const tipologia = tipologiaDe(recepta)
   const persones = triades ?? recepta.persones
   const ingredients = recalcula(recepta.ingredients, recepta.persones, persones, unitats)
 
@@ -67,6 +70,7 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
         ← Totes les receptes
       </a>
       <span className="categoria">
+        {tipologia !== 'normal' && <span className="tipologia">{nomTipologia(tipologia)}</span>}
         {categories.find((c) => c.id === recepta.categoriaId)?.nom ?? 'Sense categoria'}
       </span>
       <h2>{recepta.titol}</h2>
@@ -116,8 +120,8 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
                     Torna a {recepta.persones}
                   </button>
                   <p className="detall">
-                    Quantitats recalculades i arrodonides. El text dels passos no canvia: revisa-hi
-                    les quantitats i els temps.
+                    Quantitats recalculades i arrodonides. Els passos no canvien: revisa-hi les
+                    quantitats i els temps.
                   </p>
                 </>
               )}
@@ -157,7 +161,10 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
                           )
                         }
                       />
-                      <span>{pas.text}</span>
+                      <span>
+                        {pas.text}
+                        {pas.thermomix && <AjustosThermomix ajust={pas.thermomix} />}
+                      </span>
                     </label>
                   </li>
                 ))}
