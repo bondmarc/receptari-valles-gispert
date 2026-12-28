@@ -23,10 +23,10 @@ export const VELOCITATS: NonNullable<AjustThermomix['velocitat']>[] = [
   ...Array.from({ length: 10 }, (_, index) => index + 1),
 ]
 
-/** 37 °C, de 40 a 120 °C de 5 en 5, i Varoma. */
+/** 37 °C, de 40 a 100 °C de 5 en 5, i Varoma. */
 export const TEMPERATURES: NonNullable<AjustThermomix['temperatura']>[] = [
   37,
-  ...Array.from({ length: 17 }, (_, index) => 40 + index * 5),
+  ...Array.from({ length: 13 }, (_, index) => 40 + index * 5),
   'varoma',
 ]
 
