@@ -239,7 +239,7 @@ Més proves (2026-12-22, segons l'usuari), amb una familiar que té un Android:
 No consta que s'hagin provat a mà la 8 (dues persones alhora), la 12 (treure l'accés) ni cap iPhone.
 Claude només ha comprovat la 8 i la 12 amb proves automàtiques o en un navegador automatitzat.
 
-## Marcar els passos fets (pendent de validació)
+## Marcar els passos fets (validat per l'usuari el 2026-12-28)
 
 Fes-les al mòbil quan el canvi estigui publicat.
 
@@ -251,3 +251,7 @@ Fes-les al mòbil quan el canvi estigui publicat.
 - [ ] **4. Comoditat:** comprova que la casella es toca bé amb el dit i que, en desplaçar la pantalla,
       no es marca cap pas sense voler.
 - [ ] **5. L'endemà:** passat un dia de l'última marca, la recepta ha de sortir sense marcar.
+
+Resultat (2026-12-28, segons l'usuari), amb l'app publicada: «Validat, ho veig bé.» No ha detallat els
+punts un per un ni amb quin dispositiu, i per això les caselles queden sense marcar. La 5 (l'endemà)
+encara no es podia haver provat: només s'ha comprovat amb una prova automàtica.
