@@ -131,6 +131,42 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: /Sofregit/ })).toBeInTheDocument()
   })
 
+  it("crea una recepta d'Airfryer amb els ajustos als passos", async () => {
+    await obreNova()
+    fireEvent.click(screen.getByRole('radio', { name: 'Airfryer' }))
+    expect(screen.queryByLabelText('Velocitat del pas 1')).not.toBeInTheDocument()
+    escriu('Títol', 'Patates')
+    escriu('Categoria', 'verdura')
+    fireEvent.click(screen.getByRole('radio', { name: '1' }))
+    escriu('Pas 1', 'Coure les patates')
+    escriu('Temperatura del pas 1', '200')
+    escriu('Minuts del pas 1', '20')
+    escriu('A mitja cocció del pas 1', 'sacsejar')
+    escriu('Programa del pas 1', 'aire')
+    fireEvent.click(screen.getByLabelText('Preescalfar del pas 1'))
+    fireEvent.click(screen.getByRole('radio', { name: 'Normal' }))
+    expect(screen.getByText(/es perdran els ajustos .* Airfryer/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'Airfryer' }))
+    clica('Desa la recepta')
+
+    await screen.findByRole('heading', { name: 'Patates' })
+    for (const text of [
+      'Preescalfar',
+      'Aire calent',
+      '200 °C',
+      '20 min',
+      'Sacsejar a mitja cocció',
+    ])
+      expect(screen.getByText(text)).toBeInTheDocument()
+
+    // Es pot tornar a editar: l'app diu al servidor que coneix aquests camps.
+    clica('Edita')
+    await screen.findByLabelText('Minuts del pas 1')
+    escriu('Minuts del pas 1', '25')
+    clica('Desa la recepta')
+    expect(await screen.findByText('25 min')).toBeInTheDocument()
+  })
+
   it('no desa una recepta incompleta i marca els camps que falten', async () => {
     await obreNova()
     clica('Desa la recepta')

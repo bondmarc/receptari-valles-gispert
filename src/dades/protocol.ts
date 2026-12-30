@@ -72,5 +72,11 @@ export interface Resposta {
   codi?: string
 }
 
+/**
+ * Versió de les receptes que entén l'app. S'envia en desar-ne i augmenta quan s'hi afegeix un camp:
+ * una app antiga l'esborraria sense saber-ho. 2: ajustos d'Airfryer.
+ */
+export const FORMAT_RECEPTES = 2
+
 /** Mida màxima, en caràcters, de les fotos d'un enviament. Vercel no admet més de 4,5 MB en total. */
 export const MIDA_LOT = 3_000_000

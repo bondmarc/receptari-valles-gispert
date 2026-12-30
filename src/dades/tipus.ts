@@ -43,6 +43,19 @@ export interface Pas {
   text: string
   /** Només a les receptes de Thermomix, i només si el pas porta algun ajust. */
   thermomix?: AjustThermomix
+  /** El mateix, a les receptes d'Airfryer. */
+  airfryer?: AjustAirfryer
+}
+
+/** Com s'ha de posar l'Airfryer en un pas. El que no s'ha indicat no hi és. */
+export interface AjustAirfryer {
+  /** En graus. */
+  temperatura?: number
+  minuts?: number
+  /** Què s'ha de fer a mitja cocció. */
+  meitat?: 'sacsejar' | 'girar'
+  preescalfar?: true
+  programa?: 'aire' | 'grill' | 'forn' | 'rostir' | 'escalfar' | 'deshidratar'
 }
 
 /** Com s'ha de posar la Thermomix en un pas. El que no s'ha indicat no hi és. */

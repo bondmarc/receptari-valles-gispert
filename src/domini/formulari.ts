@@ -1,4 +1,5 @@
 import type {
+  AjustAirfryer,
   AjustThermomix,
   DadesRecepta,
   FotoPlat,
@@ -7,7 +8,16 @@ import type {
   Tipologia,
 } from '../dades/tipus'
 import { llegeixQuantitat, quantitatEditable } from './quantitats'
-import { MINUTS_MAX, TEMPERATURES, tipologiaDe, VELOCITATS } from './tipologia'
+import {
+  MEITATS,
+  MINUTS_AIRFRYER_MAX,
+  PROGRAMES,
+  TEMPERATURES_AIRFRYER,
+  MINUTS_MAX,
+  TEMPERATURES,
+  tipologiaDe,
+  VELOCITATS,
+} from './tipologia'
 
 export const PERSONES_MIN = 1
 export const PERSONES_MAX = 20
@@ -31,10 +41,20 @@ export interface FormulariThermomix {
   girInvers: boolean
 }
 
+/** Els ajustos d'Airfryer mentre s'editen. Buit vol dir que no s'indica. */
+export interface FormulariAirfryer {
+  temperatura: string
+  minuts: string
+  meitat: string
+  preescalfar: boolean
+  programa: string
+}
+
 export interface FilaPas {
   id: string
   text: string
   thermomix: FormulariThermomix
+  airfryer: FormulariAirfryer
 }
 
 export interface Formulari {
@@ -68,11 +88,26 @@ function formulariThermomix(ajust: AjustThermomix = {}): FormulariThermomix {
   }
 }
 
-export const teAjustos = ({ thermomix }: FilaPas): boolean =>
-  Object.values(thermomix).some((valor) => (typeof valor === 'string' ? valor.trim() : valor))
+const formulariAirfryer = (ajust: AjustAirfryer = {}): FormulariAirfryer => ({
+  temperatura: String(ajust.temperatura ?? ''),
+  minuts: String(ajust.minuts ?? ''),
+  meitat: ajust.meitat ?? '',
+  preescalfar: ajust.preescalfar ?? false,
+  programa: ajust.programa ?? '',
+})
+
+/** Cert si el pas porta algun ajust d'aquest tipus de recepta. */
+export const teAjustos = (pas: FilaPas, tipologia: Tipologia | null): boolean =>
+  (tipologia === 'thermomix' || tipologia === 'airfryer') &&
+  Object.values(pas[tipologia]).some((valor) => (typeof valor === 'string' ? valor.trim() : valor))
 
 export function pasBuit(): FilaPas {
-  return { id: crypto.randomUUID(), text: '', thermomix: formulariThermomix() }
+  return {
+    id: crypto.randomUUID(),
+    text: '',
+    thermomix: formulariThermomix(),
+    airfryer: formulariAirfryer(),
+  }
 }
 
 export function formulariBuit(): Formulari {
@@ -101,10 +136,11 @@ export function formulariDeRecepta(recepta: DadesRecepta): Formulari {
       unitatId: unitatId ?? '',
       senseQuantitat: quantitat === null,
     })),
-    passos: recepta.passos.map(({ id, text, thermomix }) => ({
+    passos: recepta.passos.map(({ id, text, thermomix, airfryer }) => ({
       id,
       text,
       thermomix: formulariThermomix(thermomix),
+      airfryer: formulariAirfryer(airfryer),
     })),
     foto: recepta.foto,
   }
@@ -127,6 +163,25 @@ function llegeixThermomix(fila: FormulariThermomix, segons: number): AjustThermo
     ...(segons > 0 && { segons }),
     ...(temperatura !== undefined && { temperatura }),
     ...(fila.girInvers && { girInvers: true as const }),
+  }
+}
+
+/** Minuts, 0 si no s'han indicat, o `null` si no són correctes. */
+function llegeixMinuts(text: string): number | null {
+  const net = text.trim()
+  return /^\d*$/.test(net) && Number(net) <= MINUTS_AIRFRYER_MAX ? Number(net) : null
+}
+
+function llegeixAirfryer(fila: FormulariAirfryer, minuts: number): AjustAirfryer {
+  const temperatura = TEMPERATURES_AIRFRYER.find((valor) => String(valor) === fila.temperatura)
+  const meitat = MEITATS.find(({ id }) => id === fila.meitat)?.id
+  const programa = PROGRAMES.find(({ id }) => id === fila.programa)?.id
+  return {
+    ...(temperatura !== undefined && { temperatura }),
+    ...(minuts > 0 && { minuts }),
+    ...(meitat && { meitat }),
+    ...(fila.preescalfar && { preescalfar: true as const }),
+    ...(programa && { programa }),
   }
 }
 
@@ -172,11 +227,19 @@ export function validaFormulari(formulari: Formulari): Validacio {
   for (const fila of formulari.passos) {
     const { id } = fila
     const text = fila.text.trim()
-    const ambAjustos = tipologia === 'thermomix' && teAjustos(fila)
+    const ambAjustos = teAjustos(fila, tipologia)
     if (!text && !ambAjustos) continue
     if (!text) errors[`pas-${id}`] = "Escriu què s'ha de fer en aquest pas."
     if (!ambAjustos) {
       passos.push({ id, text })
+      continue
+    }
+    if (tipologia === 'airfryer') {
+      const minuts = llegeixMinuts(fila.airfryer.minuts)
+      if (minuts === null)
+        errors[`pas-temps-${id}`] = `Temps: minuts sencers, de 0 a ${MINUTS_AIRFRYER_MAX}.`
+      const airfryer = llegeixAirfryer(fila.airfryer, minuts ?? 0)
+      passos.push({ id, text, ...(Object.keys(airfryer).length > 0 && { airfryer }) })
       continue
     }
     const segons = llegeixTemps(fila.thermomix)

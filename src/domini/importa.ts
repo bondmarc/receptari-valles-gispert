@@ -158,12 +158,17 @@ export function mateixContingut(a: Recepta, b: Recepta): boolean {
       r.persones,
       r.dificultat,
       r.ingredients.map((i) => [i.nom, i.quantitat, i.unitatId]),
-      r.passos.map(({ text, thermomix }) => [
+      r.passos.map(({ text, thermomix, airfryer }) => [
         text,
         thermomix?.velocitat,
         thermomix?.segons,
         thermomix?.temperatura,
         thermomix?.girInvers,
+        airfryer?.temperatura,
+        airfryer?.minuts,
+        airfryer?.meitat,
+        airfryer?.preescalfar,
+        airfryer?.programa,
       ]),
       r.foto?.id,
     ])

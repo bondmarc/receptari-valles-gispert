@@ -3,6 +3,16 @@
 Coses que les proves automàtiques no poden comprovar i que l'usuari ha de provar en dispositius
 reals. Quan una prova estigui feta, marca-la amb [x] i anota-hi la data i el resultat.
 
+## Camps de l'Airfryer (pendent de validació)
+
+Abans de publicar, fes les proves 1 a 3 a la versió de prova.
+
+- [ ] **1. Crear:** crea una recepta d'Airfryer. A un pas, posa 200 °C, 20 min, «Sacsejar» a mitja
+      cocció, un programa i «Preescalfar». Desa-la: a la fitxa s'ha de veure tot a sota del text.
+- [ ] **2. Valors:** comprova que hi ha les temperatures i els programes que fas servir al teu aparell.
+- [ ] **3. Editar:** canvia els minuts, deixa el programa en blanc («—») i torna-la a desar.
+- [ ] **4. Cuinar:** segueix una recepta d'Airfryer amb el mòbil, amb l'app publicada.
+
 ## Tipus de recepta: Normal, Thermomix i Airfryer (pendent de validació)
 
 Abans de publicar, fes les proves 2 a 5 a la versió de prova. La 1 i la 6, amb l'app publicada.
