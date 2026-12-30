@@ -336,4 +336,49 @@ describe('Tipus de recepta', () => {
     expect(resposta.error).toContain('versió antiga')
     expect(desat().receptes[0].passos[0].thermomix).toEqual(ajust)
   })
+
+  const airfryer = {
+    temperatura: 180,
+    minuts: 15,
+    meitat: 'sacsejar',
+    preescalfar: true,
+    programa: 'grill',
+  }
+  const patates = (ajustos: object, tipologia = 'airfryer') => ({
+    ...PA,
+    tipologia,
+    passos: [{ id: 'p', text: 'Coure', airfryer: ajustos }],
+  })
+
+  it("desa els ajustos d'Airfryer, i només en receptes d'Airfryer", async () => {
+    const { desa, desat } = prepara()
+    await desa(CLAU, 'a', patates({ ...airfryer, altre: 1 }), null)
+    await desa(CLAU, 'b', patates(airfryer, 'thermomix'), null)
+    const [a, b] = desat().receptes
+    expect(a.passos).toEqual([{ id: 'p', text: 'Coure', airfryer }])
+    expect(b.passos).toEqual([{ id: 'p', text: 'Coure' }])
+  })
+
+  it.each([
+    { temperatura: 245 },
+    { temperatura: 'varoma' },
+    { minuts: 0 },
+    { minuts: 1441 },
+    { meitat: 'res' },
+    { programa: 'microones' },
+  ])("rebutja l'ajust d'Airfryer %j", async (dolent) => {
+    const { desa } = prepara()
+    expect((await desa(CLAU, 'a', patates(dolent), null)).estat).toBe(400)
+  })
+
+  it("una app que no coneix l'Airfryer no en pot esborrar els ajustos", async () => {
+    const { desa, desat } = prepara()
+    const { canvis } = await desa(CLAU, 'a', patates(airfryer), null)
+    const canviada = { ...PA, tipologia: 'airfryer', titol: 'Nou' }
+    const antiga = await desa(CLAU, 'a', canviada, canvis.versio)
+    expect(antiga.estat).toBe(409)
+    expect(antiga.error).toContain('versió antiga')
+    expect(desat().receptes[0].passos[0].airfryer).toEqual(airfryer)
+    expect((await desa(CLAU, 'a', canviada, canvis.versio, { format: 2 })).estat).toBe(200)
+  })
 })

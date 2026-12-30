@@ -1,7 +1,21 @@
 import type { DadesUsuari, Enviament, FotoEnviada, Posicio } from '../src/dades/protocol.js'
 import { ROLS } from '../src/dades/protocol.js'
-import type { AjustThermomix, DadesRecepta, DadesUnitat } from '../src/dades/tipus.js'
-import { SEGONS_MAX, TEMPERATURES, TIPOLOGIES, VELOCITATS } from '../src/domini/tipologia.js'
+import type {
+  AjustAirfryer,
+  AjustThermomix,
+  DadesRecepta,
+  DadesUnitat,
+} from '../src/dades/tipus.js'
+import {
+  MEITATS,
+  MINUTS_AIRFRYER_MAX,
+  PROGRAMES,
+  TEMPERATURES_AIRFRYER,
+  SEGONS_MAX,
+  TEMPERATURES,
+  TIPOLOGIES,
+  VELOCITATS,
+} from '../src/domini/tipologia.js'
 import { ErrorPeticio } from './errors.js'
 
 /*
@@ -70,17 +84,31 @@ function ajustThermomix(valor: unknown): AjustThermomix {
   }
 }
 
+const ids = <T>(opcions: { id: T }[]) => opcions.map(({ id }) => id)
+
+function ajustAirfryer(valor: unknown): AjustAirfryer {
+  const ajust = objecte(valor, "un ajust d'Airfryer")
+  const { temperatura, minuts, meitat, preescalfar, programa } = ajust
+  return {
+    ...(temperatura !== undefined && {
+      temperatura: opcio(temperatura, 'una temperatura', TEMPERATURES_AIRFRYER),
+    }),
+    ...(minuts !== undefined && { minuts: enter(minuts, 'un temps', 1, MINUTS_AIRFRYER_MAX) }),
+    ...(meitat !== undefined && {
+      meitat: opcio(meitat, "l'ajust de mitja cocció", ids(MEITATS)),
+    }),
+    ...(preescalfar === true && { preescalfar }),
+    ...(programa !== undefined && { programa: opcio(programa, 'un programa', ids(PROGRAMES)) }),
+  }
+}
+
 export function llegeixRecepta(valor: unknown): DadesRecepta {
   const dades = objecte(valor, 'la recepta')
   const foto = dades.foto === undefined ? undefined : objecte(dades.foto, 'la foto')
   const tipologia =
     dades.tipologia === undefined
       ? undefined
-      : opcio(
-          dades.tipologia,
-          'el tipus de recepta',
-          TIPOLOGIES.map(({ id }) => id),
-        )
+      : opcio(dades.tipologia, 'el tipus de recepta', ids(TIPOLOGIES))
   return {
     ...(tipologia && { tipologia }),
     titol: text(dades.titol, 'el títol', 120),
@@ -103,6 +131,8 @@ export function llegeixRecepta(valor: unknown): DadesRecepta {
         text: text(pas.text, "el text d'un pas", 10_000),
         ...(tipologia === 'thermomix' &&
           pas.thermomix !== undefined && { thermomix: ajustThermomix(pas.thermomix) }),
+        ...(tipologia === 'airfryer' &&
+          pas.airfryer !== undefined && { airfryer: ajustAirfryer(pas.airfryer) }),
       }
     }),
     ...(foto && {

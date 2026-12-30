@@ -20,7 +20,10 @@ en català senzill i, quan hagi de fer alguna cosa, dona-li passos concrets.
   moment no hi ha lectors.
 - Cada recepta té un tipus fix, a part de la categoria: Normal, Thermomix o Airfryer (`tipologia`). És
   el primer que es tria. Els passos de Thermomix porten velocitat, temps, temperatura i gir invers,
-  tots opcionals. Els camps de l'Airfryer els ha de decidir l'usuari.
+  tots opcionals. Els d'Airfryer, temperatura, temps, sacsejar o girar a mitja cocció, preescalfar i
+  programa, també opcionals.
+- Si s'afegeix un camp a les receptes, s'ha d'augmentar `FORMAT_RECEPTES` i fer que el servidor
+  rebutgi les apps antigues que l'esborrarien (`desaRecepta`).
 - Una sola foto per recepta, la del plat.
 - Se sincronitza en obrir l'app i amb un botó. Cada dispositiu té una còpia per consultar sense
   internet; per crear i editar cal connexió fins a la fase 6.

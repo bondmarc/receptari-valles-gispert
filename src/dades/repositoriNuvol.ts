@@ -9,6 +9,7 @@ import {
 } from './indexedDB'
 import { creaPassosFets } from './passosFets'
 import {
+  FORMAT_RECEPTES,
   MIDA_LOT,
   type Canvis,
   type Enviament,
@@ -382,7 +383,7 @@ export function creaRepositoriNuvol({
   async function desaUna(enviament: Enviament, fotosNoves: FotosNoves): Promise<Recepta> {
     const enUs = new Set(idsFotos(enviament.dades))
     const fotos = new Map([...fotosNoves].filter(([id]) => enUs.has(id)))
-    await executa('desaReceptes', { receptes: [enviament] }, fotos)
+    await executa('desaReceptes', { format: FORMAT_RECEPTES, receptes: [enviament] }, fotos)
     const desada = await obteRecepta(enviament.id)
     if (!desada) throw new ErrorDades('Algú ha esborrat aquesta recepta just després de desar-la.')
     return desada
@@ -449,7 +450,7 @@ export function creaRepositoriNuvol({
       let fetes = 0
       async function enviaLot() {
         if (lot.length === 0) return
-        await executa('desaReceptes', { receptes: lot }, fotos)
+        await executa('desaReceptes', { format: FORMAT_RECEPTES, receptes: lot }, fotos)
         fetes += lot.length
         onProgres?.(fetes)
         lot = []

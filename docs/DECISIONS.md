@@ -215,7 +215,8 @@ Decisions de l'usuari:
   que es tria en editar, i s'hi pot buscar.
 - Els passos de Thermomix poden portar velocitat (Cullera, 1, 2… 10), temps, temperatura i gir invers,
   amb una fletxa cap a l'esquerra com la de la Thermomix.
-- Les receptes normals no porten res més. **Pendent de l'usuari:** què ha de portar l'Airfryer.
+- Les receptes normals no porten res més. Els camps de l'Airfryer es van decidir el
+  2026-12-30 (vegeu més avall).
 
 Decisions tècniques de Claude. L'usuari les pot revisar.
 
@@ -229,3 +230,17 @@ Decisions tècniques de Claude. L'usuari les pot revisar.
 | 2026-12-28 | Es poden marcar uns quants tipus alhora i combinar-los amb les categories i el text.                 | Com les categories.                                                                                                                                                |
 | 2026-12-28 | A la llista i a la fitxa surt una etiqueta només si és Thermomix o Airfryer.                         | Les normals són la majoria.                                                                                                                                        |
 | 2026-12-28 | Una app oberta amb la versió antiga no pot desar canvis en una recepta que ja té tipus: rep un avís. | N'esborraria el tipus i els ajustos sense dir res.                                                                                                                 |
+
+## Camps de l'Airfryer (2026-12-30)
+
+Decisió de l'usuari: cada pas d'una recepta d'Airfryer pot portar temperatura, temps, sacsejar o girar
+a mitja cocció, preescalfar i programa, tots opcionals. L'accessori s'escriu al text del pas.
+
+Decisions tècniques de Claude. L'usuari les pot revisar.
+
+| Data       | Decisió                                                                                                                           | Motiu                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 2026-12-30 | Temperatura de 40 a 240 °C, de 5 en 5.                                                                                            | Cobreix els models que deshidraten i els que arriben més amunt. L'usuari no ha dit quin model té. |
+| 2026-12-30 | Temps en minuts sencers, fins a 1.440 (24 hores).                                                                                 | Deshidratar pot durar moltes hores.                                                               |
+| 2026-12-30 | Programes fixos: aire calent, grill, forn, rostir, escalfar i deshidratar.                                                        | Els noms canvien segons la marca. Són orientatius, no surten de cap manual.                       |
+| 2026-12-30 | L'app envia quina versió de les receptes coneix. El servidor no deixa que una d'antiga canviï una recepta amb ajustos d'Airfryer. | Els esborraria sense dir res.                                                                     |

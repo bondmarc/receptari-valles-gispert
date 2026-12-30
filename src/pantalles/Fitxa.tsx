@@ -1,4 +1,5 @@
 import { useCallback, useReducer, useState } from 'react'
+import { AjustosAirfryer } from '../components/AjustosAirfryer'
 import { AjustosThermomix } from '../components/AjustosThermomix'
 import { Confirmacio } from '../components/Confirmacio'
 import { EstatCarrega } from '../components/EstatCarrega'
@@ -164,6 +165,7 @@ export function Fitxa({ repositori, id }: { repositori: Repositori; id: string }
                       <span>
                         {pas.text}
                         {pas.thermomix && <AjustosThermomix ajust={pas.thermomix} />}
+                        {pas.airfryer && <AjustosAirfryer ajust={pas.airfryer} />}
                       </span>
                     </label>
                   </li>

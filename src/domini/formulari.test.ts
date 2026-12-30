@@ -8,6 +8,7 @@ import {
   pasBuit,
   validaFormulari,
   type Formulari,
+  type FormulariAirfryer,
   type FormulariThermomix,
 } from './formulari'
 
@@ -124,6 +125,48 @@ describe('Ajustos de Thermomix', () => {
     const passos = [pas({ velocitat: '1' }, ' '), pasBuit()]
     const { errors } = validaFormulari(minim({ tipologia: 'thermomix', passos }))
     expect(Object.keys(errors ?? {})).toEqual([`pas-${passos[0].id}`])
+  })
+})
+
+describe("Ajustos d'Airfryer", () => {
+  const recepta = (airfryer: Partial<FormulariAirfryer>) => {
+    const buit = pasBuit()
+    const pas = { ...buit, text: 'Coure', airfryer: { ...buit.airfryer, ...airfryer } }
+    return { id: pas.id, formulari: minim({ tipologia: 'airfryer', passos: [pas] }) }
+  }
+
+  it('es desen només els indicats i passen pel formulari sense canviar', () => {
+    const { id, formulari } = recepta({
+      temperatura: '240',
+      minuts: '1440',
+      meitat: 'girar',
+      preescalfar: true,
+      programa: 'deshidratar',
+    })
+    const { dades } = validaFormulari(formulari)
+    const airfryer = {
+      temperatura: 240,
+      minuts: 1440,
+      meitat: 'girar',
+      preescalfar: true,
+      programa: 'deshidratar',
+    }
+    expect(dades?.passos).toEqual([{ id, text: 'Coure', airfryer }])
+    expect(validaFormulari(formulariDeRecepta(dades!)).dades).toEqual(dades)
+    const curta = recepta({ temperatura: '180' })
+    expect(validaFormulari(curta.formulari).dades?.passos[0].airfryer).toEqual({ temperatura: 180 })
+    expect(validaFormulari(recepta({}).formulari).dades?.passos[0]).not.toHaveProperty('airfryer')
+  })
+
+  it.each(['1441', '1,5', '-1', 'x'])('no accepta %s minuts', (minuts) => {
+    const { id, formulari } = recepta({ minuts })
+    expect(validaFormulari(formulari).errors).toHaveProperty(`pas-temps-${id}`)
+  })
+
+  it('no es desen si la recepta passa a ser de Thermomix', () => {
+    const { formulari } = recepta({ temperatura: '180' })
+    const { dades } = validaFormulari({ ...formulari, tipologia: 'thermomix' })
+    expect(dades?.passos[0]).not.toHaveProperty('airfryer')
   })
 })
 

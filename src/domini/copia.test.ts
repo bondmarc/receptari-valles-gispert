@@ -231,6 +231,18 @@ describe('Receptes que només eren en un dispositiu', () => {
     expect(mateixContingut(local('r'), local('r', { tipologia: 'airfryer' }))).toBe(false)
   })
 
+  it("una recepta d'Airfryer torna de la còpia amb els ajustos", async () => {
+    const airfryer = { temperatura: 180, minuts: 15, meitat: 'girar', programa: 'forn' } as const
+    const passos = [{ id: 'p', text: 'Pastar', airfryer }]
+    const recepta = local('r', { tipologia: 'airfryer', passos })
+    await puja(admin, origen([recepta]))
+    const copia = await obreCopia((await creaCopia(admin)).fitxer)
+    await admin.esborraRecepta('r')
+    await importaReceptes(admin, copia, copia.origen.receptes)
+    expect((await admin.obteRecepta('r'))?.passos[0].airfryer).toEqual(airfryer)
+    expect(mateixContingut(recepta, local('r', { tipologia: 'airfryer' }))).toBe(false)
+  })
+
   it('una recepta de Thermomix torna de la còpia amb els ajustos', async () => {
     const thermomix = { velocitat: 'cullera', segons: 90, girInvers: true } as const
     const recepta = local('r', {

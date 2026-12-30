@@ -15,7 +15,7 @@ interface Props {
 export function CampsThermomix({ numero, valor, campTemps, missatgeTemps, onCanvia }: Props) {
   const del = `del pas ${numero}`
   return (
-    <div role="group" aria-label={`Thermomix, pas ${numero}`} className="camps-thermomix">
+    <div role="group" aria-label={`Thermomix, pas ${numero}`} className="camps-ajustos">
       <label>
         Velocitat
         <select
@@ -73,7 +73,7 @@ export function CampsThermomix({ numero, valor, campTemps, missatgeTemps, onCanv
           s
         </div>
       </div>
-      <label className="gir">
+      <label className="casella">
         <input
           type="checkbox"
           aria-label={`Gir invers ${del}`}

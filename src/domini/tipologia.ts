@@ -1,4 +1,4 @@
-import type { AjustThermomix, DadesRecepta, Tipologia } from '../dades/tipus.js'
+import type { AjustAirfryer, AjustThermomix, DadesRecepta, Tipologia } from '../dades/tipus.js'
 
 /*
  * Tipus de recepta segons l'aparell. Són fixos, a diferència de les categories: cada tipus pot
@@ -38,6 +38,34 @@ export const textVelocitat = (velocitat: NonNullable<AjustThermomix['velocitat']
 
 export const textTemperatura = (temperatura: NonNullable<AjustThermomix['temperatura']>) =>
   temperatura === 'varoma' ? 'Varoma' : `${temperatura} °C`
+
+/** De 40 a 240 °C de 5 en 5: cobreix els models que deshidraten i els que arriben més amunt. */
+export const TEMPERATURES_AIRFRYER = Array.from({ length: 41 }, (_, index) => 40 + index * 5)
+
+/** Un dia sencer: deshidratar pot durar moltes hores. */
+export const MINUTS_AIRFRYER_MAX = 24 * 60
+
+interface Opcio<T> {
+  id: T
+  nom: string
+}
+
+export const MEITATS: Opcio<NonNullable<AjustAirfryer['meitat']>>[] = [
+  { id: 'sacsejar', nom: 'Sacsejar' },
+  { id: 'girar', nom: 'Girar' },
+]
+
+export const PROGRAMES: Opcio<NonNullable<AjustAirfryer['programa']>>[] = [
+  { id: 'aire', nom: 'Aire calent' },
+  { id: 'grill', nom: 'Grill' },
+  { id: 'forn', nom: 'Forn' },
+  { id: 'rostir', nom: 'Rostir' },
+  { id: 'escalfar', nom: 'Escalfar' },
+  { id: 'deshidratar', nom: 'Deshidratar' },
+]
+
+export const nomDe = <T>(opcions: Opcio<T>[], id: T): string =>
+  opcions.find((opcio) => opcio.id === id)!.nom
 
 /** «5 min», «30 s» o «1 min 30 s». */
 export function textTemps(total: number): string {

@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type KeyboardEvent } from 'react'
 import { CampFoto } from '../components/CampFoto'
+import { CampsAirfryer } from '../components/CampsAirfryer'
 import { CampsThermomix } from '../components/CampsThermomix'
 import type { ObteFoto } from '../components/Foto'
 import type { FotosNoves } from '../dades/repositori'
@@ -18,7 +19,6 @@ import {
   type FilaIngredient,
   type FilaPas,
   type Formulari,
-  type FormulariThermomix,
 } from '../domini/formulari'
 import { MIDA_MINIATURA, MIDA_PLAT, redueix } from '../domini/imatges'
 import { TIPOLOGIES } from '../domini/tipologia'
@@ -98,15 +98,24 @@ export function FormulariRecepta({
       passos: f.passos.map((pas) => (pas.id === id ? { ...pas, ...canvis } : pas)),
     }))
 
-  const canviaThermomix = (id: string, canvis: Partial<FormulariThermomix>) =>
+  /** Canvia els ajustos d'un pas. Els de l'altre aparell es conserven fins que es desa. */
+  const canviaAjustos = <T extends 'thermomix' | 'airfryer'>(
+    id: string,
+    aparell: T,
+    canvis: Partial<FilaPas[T]>,
+  ) =>
     setFormulari((f) => ({
       ...f,
       passos: f.passos.map((pas) =>
-        pas.id === id ? { ...pas, thermomix: { ...pas.thermomix, ...canvis } } : pas,
+        pas.id === id ? { ...pas, [aparell]: { ...pas[aparell], ...canvis } } : pas,
       ),
     }))
 
-  const esThermomix = formulari.tipologia === 'thermomix'
+  const { tipologia } = formulari
+  /** Aparells amb ajustos que no es desaran, perquè la recepta ara és d'un altre tipus. */
+  const perduts = TIPOLOGIES.filter(
+    ({ id }) => tipologia && id !== tipologia && formulari.passos.some((pas) => teAjustos(pas, id)),
+  )
 
   async function desa() {
     const { dades, errors: nousErrors } = validaFormulari(formulari)
@@ -170,9 +179,10 @@ export function FormulariRecepta({
           ))}
         </div>
         {missatge('tipologia')}
-        {formulari.tipologia && !esThermomix && formulari.passos.some(teAjustos) && (
+        {perduts.length > 0 && (
           <p className="detall" role="status">
-            En desar, es perdran els ajustos de Thermomix dels passos.
+            En desar, es perdran els ajustos dels passos per a{' '}
+            {perduts.map(({ nom }) => nom).join(' i ')}.
           </p>
         )}
       </fieldset>
@@ -363,13 +373,22 @@ export function FormulariRecepta({
                     onChange={(e) => canviaPas(pas.id, { text: e.target.value })}
                   />
                   {missatge(`pas-${pas.id}`)}
-                  {esThermomix && (
+                  {tipologia === 'thermomix' && (
                     <CampsThermomix
                       numero={numero}
                       valor={pas.thermomix}
                       campTemps={camp(`pas-temps-${pas.id}`)}
                       missatgeTemps={missatge(`pas-temps-${pas.id}`)}
-                      onCanvia={(canvis) => canviaThermomix(pas.id, canvis)}
+                      onCanvia={(canvis) => canviaAjustos(pas.id, 'thermomix', canvis)}
+                    />
+                  )}
+                  {tipologia === 'airfryer' && (
+                    <CampsAirfryer
+                      numero={numero}
+                      valor={pas.airfryer}
+                      campTemps={camp(`pas-temps-${pas.id}`)}
+                      missatgeTemps={missatge(`pas-temps-${pas.id}`)}
+                      onCanvia={(canvis) => canviaAjustos(pas.id, 'airfryer', canvis)}
                     />
                   )}
                 </div>
